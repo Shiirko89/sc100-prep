@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SC-100 Prep</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SC-100">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--fd:"Red Hat Display",system-ui,-apple-system,"Segoe UI",sans-serif;--ft:"Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+--bg:#eef1f7;--panel:#fff;--ink:#0b1f4b;--soft:#4a5878;--line:#d6dcea;--band:#0b1f4b;--acc:#e0115f;--on:#fff;
+--ok:#0f7b4f;--bad:#c2153f;--okbg:#e5f5ee;--badbg:#fdeaf0;--sel:#e8ecfb;--r:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#070f26;--panel:#0e1a3a;--ink:#e7ecf8;--soft:#a9b4d0;--line:#22305a;--ok:#38c98a;--bad:#ff6b8e;--okbg:#0d2e25;--badbg:#3a1022;--sel:#1b2a57}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ft);overflow-x:clip}
+button,select,input,textarea{font-family:inherit;font-size:16px}
+h1,h2,h3{font-family:var(--fd);line-height:1.12;margin:0;text-wrap:balance}
+a{color:var(--acc)}
+.top{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 16px 22px}
+.top .in,#app{max-width:760px;margin:0 auto}
+.top h1{font-size:28px}.top p{margin:4px 0 0;color:#c4cdea;font-size:14px}
+#app{padding:16px 16px calc(env(safe-area-inset-bottom) + 96px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card h2{font-size:20px;margin-bottom:10px}
+.muted{color:var(--soft)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;border-radius:10px;padding:0 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.wide{width:100%}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:500;font-size:14px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.big{font:700 56px/1 var(--fd);color:var(--acc)}
+.m{margin:10px 0;font-size:14px}.m .t{display:flex;justify-content:space-between;gap:8px}
+.track{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}
+.fill{height:100%;background:var(--acc);border-radius:4px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font:700 24px var(--fd)}
+.stat span{font-size:12px;color:var(--soft)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:52px}
+.item b{font-family:var(--fd)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.inp{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);color:var(--ink)}
+select.inp{width:auto}
+label.lbl{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:2px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:20}
+.tabbar button{flex:1;max-width:150px;border:0;background:transparent;color:var(--soft);font-weight:600;font-size:13px;padding:8px 4px;border-radius:10px;min-height:48px;cursor:pointer}
+.tabbar button svg{display:block;margin:0 auto 2px;width:22px;height:22px}
+.tabbar button[aria-current=page]{color:var(--acc)}
+.full{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.fhead{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;gap:10px}
+.fhead .x{background:transparent;border:0;color:#fff;font-size:26px;min-width:44px;min-height:44px;cursor:pointer}
+.fhead .pg{flex:1;font-size:14px}.fhead .pg .track{background:#2a3d70}
+.timer{font:700 17px var(--fd);font-variant-numeric:tabular-nums}
+.fbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(env(safe-area-inset-bottom) + 24px)}
+.fbody>div{max-width:760px;margin:0 auto}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft);margin-bottom:10px}
+.stem{font-size:17px;margin:0 0 16px}
+.opt{display:flex;gap:12px;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 8px;color:var(--ink);font-size:16px;line-height:1.45;cursor:pointer;min-height:48px}
+.opt .l{font:700 15px var(--fd);flex:none;width:20px}
+.opt[aria-pressed=true]{background:var(--sel);border-color:var(--ink)}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}.bad{background:var(--badbg)!important;border-color:var(--bad)!important}
+.why{display:block;font-size:14px;color:var(--soft);margin-top:4px}
+.yn{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.seg{display:flex;gap:6px;margin-top:8px}.seg .btn{flex:1}
+.seg .btn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.ord{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px;margin-bottom:6px}
+.ord span{flex:1}.ord .btn{min-width:44px;padding:0}
+.fb{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.verdict{font:700 20px var(--fd);margin:0 0 6px}.verdict.okc{color:var(--ok)}.verdict.badc{color:var(--bad)}
+.nav{display:flex;gap:8px;margin-top:16px}.nav .btn{flex:1}
+.flag{background:none;border:0;color:var(--soft);font-weight:600;cursor:pointer;min-height:44px;padding:0}
+.flag[aria-pressed=true]{color:var(--acc)}
+.case h3{font-size:19px}.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:8px}
+.tabs button{border:0;background:transparent;color:var(--soft);font-weight:600;font-size:14px;padding:10px;border-bottom:3px solid transparent;flex:none;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.case ul{margin:10px 0 0;padding-left:20px;font-size:15px}.case li{margin-bottom:6px}
+.case.closed ul,.case.closed .tabs{display:none}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+.dot{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);font-size:11px;background:transparent;color:var(--soft);padding:0;cursor:pointer}
+.dot.ans{background:var(--sel);color:var(--ink)}.dot.fl{border-color:var(--acc);border-width:2px}.dot.cur{outline:2px solid var(--ink)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;z-index:90;font-size:14px;max-width:90vw}
+.dlg{position:fixed;inset:0;background:rgba(5,10,30,.55);display:grid;place-items:center;z-index:95;padding:20px}
+.dlg .card{max-width:380px;width:100%}
+textarea.inp{min-height:90px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><h1 id="ttl">SC-100 Prep</h1><p id="sub">Microsoft Cybersecurity Architect</p></div></header>
+<main id="app"><div class="card">Loading questions…</div></main>
+<nav class="tabbar" id="tabbar"></nav>
+<script>
+{
+const BUILD='2026-11-30 21:00';
+const KEY='sc100.state',SKEY='sc100.sync',GIST_FILE='sc100-prep.json',GIST_DESC='SC-100 Prep progress sync';
+const TOKEN_URL='https://github.com/settings/tokens/new?scopes=gist&description=SC-100%20Prep%20sync';
+const DN={1:'Best practices & priorities',2:'SecOps, identity & compliance',3:'Infrastructure',4:'Applications & data'};
+const W={1:.225,2:.275,3:.275,4:.225};
+const DAY=864e5,MIN=6e4,INT=[0,1,3,7,16,35];
+const LET='ABCDEFGH';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let BANK=null,ALL={},UI={tab:'home',doms:new Set([1,2,3,4]),exN:50,exT:100,exC:true},X=null,timerId=0;
+const defaults=()=>({v:1,q:{},exams:[],settings:{newPerDay:10,reviewMax:30},settingsAt:0});
+let P=Object.assign(defaults(),ls.get(KEY)||{});
+function save(skipSync){ls.set(KEY,P);if(!skipSync)syncSoon()}
+
+/* ---------- spaced repetition ---------- */
+function record(id,ok){const now=Date.now(),s=P.q[id]||{box:0,n:0,ok:0,flag:false};
+  s.n++;if(ok){s.ok++;s.box=Math.min(s.box+1,5)}else s.box=0;
+  s.due=now+(ok?INT[s.box]*DAY:10*MIN);s.lastOk=ok;s.last=now;s.updated=now;P.q[id]=s}
+function toggleFlag(id){const s=P.q[id]||{box:0,n:0,ok:0,due:0};s.flag=!s.flag;s.updated=Date.now();P.q[id]=s;save()}
+const seen=id=>P.q[id]&&P.q[id].n>0;
+const dueIds=()=>Object.keys(ALL).filter(id=>seen(id)&&P.q[id].due<=Date.now()).sort((a,b)=>P.q[a].due-P.q[b].due);
+const newIds=()=>BANK.questions.map(q=>q.id).filter(id=>!seen(id));
+function mastery(d){const ids=Object.keys(ALL).filter(id=>ALL[id].q.domain===d);const m=ids.filter(id=>P.q[id]&&P.q[id].lastOk&&P.q[id].box>=2).length;const s=ids.filter(seen).length;return{m,s,t:ids.length,p:ids.length?m/ids.length:0}}
+const readiness=()=>[1,2,3,4].reduce((a,d)=>a+W[d]*mastery(d).p,0);
+
+/* ---------- sessions ---------- */
+function mk(q,c){return{q,c,order:q.type==='order'?shuf(q.items.map(i=>i.id)):null,opts:q.options?shuf(q.options):null,resp:null,done:false,ok:null}}
+const its=ids=>ids.map(id=>mk(ALL[id].q,ALL[id].c));
+function startSession(kind,opt={}){clearInterval(timerId);let items=[],title='',instant=true,end=0;
+  if(kind==='review'){const d=dueIds().slice(0,P.settings.reviewMax);const n=newIds().slice(0,P.settings.newPerDay);items=its([...d,...shuf(n)]);title='Daily review'}
+  if(kind==='domains'){const pool=Object.keys(ALL).filter(id=>!ALL[id].c&&UI.doms.has(ALL[id].q.domain));
+    const rank=id=>!seen(id)?0:P.q[id].lastOk?2+P.q[id].box:1;items=its(shuf(pool).sort((a,b)=>rank(a)-rank(b)).slice(0,opt.n||20));title='Practice'}
+  if(kind==='flagged'){items=its(Object.keys(ALL).filter(id=>P.q[id]&&P.q[id].flag));title='Flagged'}
+  if(kind==='missed'){items=its(Object.keys(ALL).filter(id=>P.q[id]&&P.q[id].n&&!P.q[id].lastOk));title='Missed last time'}
+  if(kind==='case'){const c=BANK.cases[opt.ci];items=c.questions.map(q=>mk(q,c));title=c.title}
+  if(kind==='exam'){let pool=shuf(BANK.questions.filter(q=>UI.doms.has(q.domain))).slice(0,UI.exN).map(q=>mk(q,null));
+    if(UI.exC){const c=BANK.cases[Math.floor(Math.random()*BANK.cases.length)];pool=[...c.questions.map(q=>mk(q,c)),...pool]}
+    items=pool;title='Exam simulation';instant=false;end=UI.exT?Date.now()+UI.exT*MIN:0}
+  if(!items.length){toast(kind==='review'?'Nothing due — great work':'No questions here yet');return}
+  X={kind,title,its:items,i:0,instant,end,finished:false,tab:0,caseOpen:true,start:Date.now()};
+  if(end)timerId=setInterval(tick,1000);
+  sess()}
+function tick(){if(!X||!X.end)return;const r=X.end-Date.now();const el=$('#tm');if(el)el.textContent=fmt(r);if(r<=0)finishExam()}
+function grade(it){const q=it.q,r=it.resp;
+  if(q.type==='single'||q.type==='multi')return [...q.answer].sort().join()===[...(r||[])].sort().join();
+  if(q.type==='yesno')return q.statements.every((s,i)=>r&&r[i]===s.a);
+  return it.order.join()===q.answer.join()}
+function answered(it){const q=it.q,r=it.resp;if(q.type==='order')return true;if(!r)return false;
+  if(q.type==='single')return r.length===1;if(q.type==='multi')return r.length===q.pick;return q.statements.every((s,i)=>typeof r[i]==='boolean')}
+
+function qHTML(it,show){const q=it.q;let b='';
+  if(q.type==='single'||q.type==='multi')b=it.opts.map((o,k)=>{const sel=(it.resp||[]).includes(o.id),cor=q.answer.includes(o.id);
+    return `<button class="opt ${show?(cor?'ok':sel?'bad':''):''}" data-o="${esc(o.id)}" aria-pressed="${sel}" ${show?'disabled':''}><span class="l">${LET[k]}</span><span>${esc(o.t)}${show?`<span class="why">${esc(o.why)}</span>`:''}</span></button>`}).join('');
+  if(q.type==='yesno')b=q.statements.map((s,i)=>{const v=it.resp?it.resp[i]:undefined;
+    return `<div class="yn ${show?(v===s.a?'ok':'bad'):''}"><div>${esc(s.t)}</div><div class="seg">${[true,false].map(x=>`<button class="btn" data-s="${i}" data-v="${x}" aria-pressed="${v===x}" ${show?'disabled':''}>${x?'Yes':'No'}</button>`).join('')}</div>${show?`<span class="why"><b>${s.a?'Yes':'No'}.</b> ${esc(s.why)}</span>`:''}</div>`}).join('');
+  if(q.type==='order'){const m=Object.fromEntries(q.items.map(x=>[x.id,x.t]));
+    b=it.order.map((id,k)=>`<div class="ord ${show?(q.answer[k]===id?'ok':'bad'):''}"><b>${k+1}</b><span>${esc(m[id])}</span>${show?'':`<button class="btn" data-up="${k}" aria-label="Move up" ${k?'':'disabled'}>↑</button><button class="btn" data-dn="${k}" aria-label="Move down" ${k<it.order.length-1?'':'disabled'}>↓</button>`}</div>`).join('');
+    if(show)b+=`<p class="why">Correct order: ${q.answer.map(id=>esc(m[id])).join(' → ')}</p>`}
+  const hint=q.type==='multi'?` <b>Choose ${q.pick===2?'two':q.pick}.</b>`:q.type==='order'?' <b>Use the arrows to arrange.</b>':'';
+  const fb=show?`<div class="fb"><p class="verdict ${it.ok?'okc':'badc'}">${it.ok?'Correct':'Not quite'}</p><p>${esc(q.exp)}</p><a href="${esc(q.ref[1])}" target="_blank" rel="noopener">${esc(q.ref[0])} ↗</a></div>`:'';
+  return `<p class="stem">${esc(q.stem)}${hint}</p>${b}${fb}`}
+
+function sess(){if(!X)return;let f=$('#full');if(!f){f=document.createElement('div');f.id='full';f.className='full';document.body.append(f)}
+  if(X.finished){f.innerHTML=`<div class="fhead"><button class="x" data-a="close" aria-label="Close">×</button><div class="pg"><b>${esc(X.title)}</b> · results</div></div><div class="fbody"><div>${resultsHTML()}</div></div>`;return}
+  const it=X.its[X.i],q=it.q,show=it.done&&X.instant,st=P.q[q.id]||{};
+  const done=X.its.filter(x=>x.done||(!X.instant&&answered(x)&&x.resp)).length;
+  const caseBox=it.c?`<div class="card case ${X.caseOpen?'':'closed'}"><div class="row" style="justify-content:space-between"><h3>${esc(it.c.title)}</h3><button class="flag" data-a="case">${X.caseOpen?'Hide case':'Show case'}</button></div>
+    <div class="tabs" role="tablist">${it.c.tabs.map((t,i)=>`<button role="tab" data-tab="${i}" aria-selected="${i===X.tab}">${esc(t.name)}</button>`).join('')}</div>
+    <ul>${it.c.tabs[X.tab].items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+  const act=X.instant?(it.done?`<button class="btn pri" data-a="next">${X.i<X.its.length-1?'Next':'Finish'}</button>`:`<button class="btn pri" data-a="check" ${answered(it)?'':'disabled'}>Check answer</button>`)
+    :`<button class="btn pri" data-a="next">${X.i<X.its.length-1?'Next':'Review & finish'}</button>`;
+  f.innerHTML=`<div class="fhead"><button class="x" data-a="close" aria-label="Close">×</button><div class="pg"><b>${esc(X.title)}</b> · ${X.i+1}/${X.its.length}<div class="track"><div class="fill" style="width:${done/X.its.length*100}%"></div></div></div>${X.end?`<span class="timer" id="tm">${fmt(X.end-Date.now())}</span>`:''}</div>
+  <div class="fbody"><div>${caseBox}<div class="card"><div class="meta"><span>D${q.domain} · ${esc(DN[q.domain])}</span><span>${esc(q.obj)}</span><span>${esc(q.id)}</span>${st.n?`<span>seen ${st.n}× · box ${st.box}</span>`:''}</div>${qHTML(it,show)}
+  <div class="row" style="justify-content:space-between;margin-top:8px"><button class="flag" data-a="flag" aria-pressed="${!!st.flag}">${st.flag?'★ Flagged':'☆ Flag for later'}</button></div>
+  <div class="nav"><button class="btn" data-a="prev" ${X.i?'':'disabled'}>Previous</button>${act}</div>
+  ${!X.instant?`<div class="dots">${X.its.map((x,k)=>`<button class="dot ${k===X.i?'cur':''} ${answered(x)&&x.resp?'ans':''} ${P.q[x.q.id]&&P.q[x.q.id].flag?'fl':''}" data-j="${k}">${k+1}</button>`).join('')}</div><button class="btn wide" data-a="finish" style="margin-top:12px">Finish exam</button>`:''}</div></div></div>`;
+  f.querySelector('.fbody').scrollTop=0}
+
+function finishExam(){clearInterval(timerId);if(!X||X.finished)return;
+  X.its.forEach(x=>{x.done=true;x.ok=grade(x);record(x.q.id,x.ok)});
+  if(X.kind==='exam'){const dom={};[1,2,3,4].forEach(d=>{const xs=X.its.filter(x=>x.q.domain===d);dom[d]=[xs.filter(x=>x.ok).length,xs.length]});
+    P.exams.push({at:Date.now(),n:X.its.length,correct:X.its.filter(x=>x.ok).length,dom,mins:Math.round((Date.now()-X.start)/MIN)})}
+  save();X.finished=true;X.instant=true;sess()}
+function resultsHTML(){const n=X.its.length,c=X.its.filter(x=>x.ok).length,p=Math.round(c/n*100);
+  const dom=[1,2,3,4].map(d=>{const xs=X.its.filter(x=>x.q.domain===d);return[d,xs.filter(x=>x.ok).length,xs.length]}).filter(x=>x[2]);
+  return `<div class="card"><div class="big">${p}%</div><p class="muted">${c} of ${n} correct${X.kind==='exam'?' · aim for 80%+ before booking the exam':''}</p>
+  ${dom.map(([d,a,b])=>`<div class="m"><div class="t"><span>D${d} ${esc(DN[d])}</span><b>${a}/${b}</b></div><div class="track"><div class="fill" style="width:${a/b*100}%"></div></div></div>`).join('')}</div>
+  <div class="card"><h2>Review</h2><div class="list">${X.its.map((x,k)=>`<button class="item" data-r="${k}"><span>${k+1}. ${esc(x.q.obj)}<br><span class="small muted">${esc(x.q.id)}</span></span><b style="color:var(${x.ok?'--ok':'--bad'})">${x.ok?'✓':'✗'}</b></button>`).join('')}</div></div>
+  <button class="btn pri wide" data-a="close">Done</button>`}
+function closeSess(){clearInterval(timerId);X=null;$('#full')?.remove();render()}
+
+/* ---------- main views ---------- */
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',study:'<path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z M18 8h2v12"/>',exam:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2 M9 2h6"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+function tabbar(){$('#tabbar').innerHTML=[['home','Home'],['study','Study'],['exam','Exam'],['more','More']].map(([k,l])=>`<button data-t="${k}" ${UI.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${ICON[k]}</svg>${l}</button>`).join('')}
+function bars(){return [1,2,3,4].map(d=>{const m=mastery(d);return `<div class="m"><div class="t"><span>D${d} ${esc(DN[d])}</span><b>${Math.round(m.p*100)}%</b></div><div class="track"><div class="fill" style="width:${m.p*100}%"></div></div><span class="small muted">${m.m} mastered · ${m.s}/${m.t} seen</span></div>`}).join('')}
+function home(){const due=dueIds().length,nw=newIds().length,r=Math.round(readiness()*100),last=P.exams.slice(-1)[0];
+  return `<div class="card"><h2>Readiness</h2><div class="big">${r}%</div><p class="small muted">Share of questions you answered correctly at least twice in a row, weighted by exam domain.</p>${bars()}</div>
+  <div class="card"><h2>Today</h2><div class="stat"><div><b>${due}</b><span>due reviews</span></div><div><b>${Math.min(nw,P.settings.newPerDay)}</b><span>new today</span></div><div><b>${last?Math.round(last.correct/last.n*100)+'%':'–'}</b><span>last exam</span></div></div>
+  <button class="btn pri wide" data-a="review">${due||nw?'Start daily review':'All caught up'}</button></div>`}
+function study(){const fl=Object.values(P.q).filter(s=>s.flag).length,ms=Object.values(P.q).filter(s=>s.n&&!s.lastOk).length;
+  return `<div class="card"><h2>Practice by domain</h2><div class="row">${[1,2,3,4].map(d=>`<button class="chip" data-d="${d}" aria-pressed="${UI.doms.has(d)}">D${d} · ${esc(DN[d])}</button>`).join('')}</div>
+  <p class="small muted">Unseen questions first, then the ones you got wrong, then the weakest.</p><button class="btn pri wide" data-a="domains">Practice 20 questions</button></div>
+  <div class="card"><h2>Case studies</h2><div class="list">${BANK.cases.map((c,i)=>{const n=c.questions.filter(q=>P.q[q.id]&&P.q[q.id].lastOk).length;return `<button class="item" data-c="${i}"><span><b>${esc(c.title)}</b><br><span class="small muted">${esc(c.subtitle)}</span></span><span class="small">${n}/${c.questions.length}</span></button>`}).join('')}</div></div>
+  <div class="card"><h2>Focus lists</h2><div class="list"><button class="item" data-a="missed"><span>Missed last time</span><b>${ms}</b></button><button class="item" data-a="flagged"><span>Flagged</span><b>${fl}</b></button></div></div>`}
+function exam(){const h=P.exams.slice().reverse().slice(0,12);
+  return `<div class="card"><h2>Exam simulation</h2><p class="small muted">Feedback only at the end, like the real exam. An included case study comes first. Real pass mark: 700/1000.</p>
+  <div class="row"><label class="small">Questions <select class="inp" id="exN">${[25,50,75,100].map(v=>`<option ${v===UI.exN?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label class="small">Minutes <select class="inp" id="exT">${[0,60,100,120].map(v=>`<option value="${v}" ${v===UI.exT?'selected':''}>${v||'No limit'}</option>`).join('')}</select></label></div>
+  <label class="small" style="display:flex;gap:8px;align-items:center;margin:12px 0;min-height:44px"><input type="checkbox" id="exC" ${UI.exC?'checked':''} style="width:22px;height:22px"> Include a case study</label>
+  <div class="row" style="margin-bottom:12px">${[1,2,3,4].map(d=>`<button class="chip" data-d="${d}" aria-pressed="${UI.doms.has(d)}">D${d}</button>`).join('')}</div>
+  <button class="btn pri wide" data-a="exam">Start exam</button></div>
+  <div class="card"><h2>History</h2>${h.length?`<table><tr><th>Date</th><th class="n">Q</th><th class="n">Score</th><th class="n">D1</th><th class="n">D2</th><th class="n">D3</th><th class="n">D4</th></tr>${h.map(e=>`<tr><td>${new Date(e.at).toLocaleDateString()}</td><td class="n">${e.n}</td><td class="n"><b>${Math.round(e.correct/e.n*100)}%</b></td>${[1,2,3,4].map(d=>{const v=e.dom&&e.dom[d];return `<td class="n">${v&&v[1]?Math.round(v[0]/v[1]*100):'–'}</td>`}).join('')}</tr>`).join('')}</table>`:'<p class="muted small">No exams yet.</p>'}</div>`}
+function more(){const lexi=ls.get('lexi.sync');return `<h2 style="margin:6px 4px 10px">Sync across devices</h2>${syncCard(lexi&&lexi.token)}
+  <div class="card"><h2>Study settings</h2><label class="lbl">New questions per day</label><select class="inp" id="npd">${[5,10,15,20,30].map(v=>`<option ${v===P.settings.newPerDay?'selected':''}>${v}</option>`).join('')}</select>
+  <label class="lbl">Max reviews per session</label><select class="inp" id="rmx">${[20,30,50,100].map(v=>`<option ${v===P.settings.reviewMax?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="card"><h2>Backup</h2><p class="small muted">A copy of your progress you keep yourself.</p><div class="row"><button class="btn" data-a="copy">Copy backup</button><label class="btn" style="display:inline-flex;align-items:center">Import file<input type="file" id="imf" accept=".json,application/json" hidden></label></div>
+  <label class="lbl">Or paste a backup</label><textarea class="inp" id="imt"></textarea><button class="btn" data-a="imptxt" style="margin-top:8px">Import from text</button></div>
+  <div class="card"><h2>About</h2><p class="small">${BANK.questions.length} questions and ${BANK.cases.length} case studies mapped to the ${esc(BANK.blueprint)}. Original questions written from Microsoft Learn documentation — not exam content. Question bank ${esc(BANK.version)}.</p>
+  <p class="small"><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-100" target="_blank" rel="noopener">Official SC-100 study guide ↗</a></p>
+  <div class="row"><button class="btn" data-a="update">Check for update</button><button class="btn danger" data-a="reset">Reset progress</button></div><p class="small muted">Version ${BUILD}</p></div>`}
+function render(){tabbar();if(!BANK)return;$('#app').innerHTML=UI.tab==='home'?home():UI.tab==='study'?study():UI.tab==='exam'?exam():more()}
+
+/* ---------- ui helpers ---------- */
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function confirmBox(msg,yes='Confirm'){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="card"><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-x="0">Cancel</button><button class="btn pri" data-x="1">${esc(yes)}</button></div></div>`;
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b||e.target===d){d.remove();res(!!(b&&b.dataset.x==='1'))}});document.body.append(d)})}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.closest('.dlg'))return;
+  if(t.dataset.t){UI.tab=t.dataset.t;render();window.scrollTo(0,0);return}
+  if(X&&t.closest('#full'))return sessClick(t);
+  if(t.dataset.d){const d=+t.dataset.d;UI.doms.has(d)?UI.doms.delete(d):UI.doms.add(d);render();return}
+  if(t.dataset.c!=null)return startSession('case',{ci:+t.dataset.c});
+  const a=t.dataset.a;
+  if(a==='review')return startSession('review');
+  if(a==='domains'||a==='missed'||a==='flagged')return startSession(a);
+  if(a==='exam'){UI.exN=+$('#exN').value;UI.exT=+$('#exT').value;UI.exC=$('#exC').checked;if(!UI.doms.size){toast('Select at least one domain');return}return startSession('exam')}
+  if(a==='copy'){const txt=JSON.stringify(P);try{await navigator.clipboard.writeText(txt);toast('Backup copied')}catch(err){$('#imt').value=txt;toast('Copy it from the box')}return}
+  if(a==='imptxt')return importData($('#imt').value);
+  if(a==='reset'){if(await confirmBox('Erase all progress and exam history on this device? Synced devices will keep theirs until they sync.','Erase')){P=defaults();save(true);render()}return}
+  if(a==='update')return forceUpdate();
+  if(a==='sync')return syncNow(false);
+  if(a==='disc'){SY={};ls.set(SKEY,SY);toast('Sync turned off on this device');render();return}
+  if(a==='connect')return connectSync($('#tok').value);
+  if(a==='lexi')return connectSync((ls.get('lexi.sync')||{}).token);
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='npd'||t.id==='rmx'){P.settings[t.id==='npd'?'newPerDay':'reviewMax']=+t.value;P.settingsAt=Date.now();save()}
+  if(t.id==='imf'&&t.files[0])t.files[0].text().then(importData)});
+async function sessClick(t){const it=X.its[X.i],a=t.dataset.a;
+  if(a==='close'){if(!X.finished&&!X.instant&&!(await confirmBox('Leave the exam? Your answers will be lost.','Leave')))return;return closeSess()}
+  if(X.finished&&t.dataset.r!=null){X.finished=false;X.i=+t.dataset.r;X.review=true;return sess()}
+  if(a==='case'){X.caseOpen=!X.caseOpen;return sess()}
+  if(t.dataset.tab!=null){X.tab=+t.dataset.tab;return sess()}
+  if(a==='flag'){toggleFlag(it.q.id);return sess()}
+  if(t.dataset.o&&!(X.instant&&it.done)){const id=t.dataset.o;let r=it.resp||[];r=it.q.type==='single'?[id]:r.includes(id)?r.filter(x=>x!==id):r.length<it.q.pick?[...r,id]:r;it.resp=r;return sess()}
+  if(t.dataset.s!=null){it.resp=it.resp||[];it.resp[+t.dataset.s]=t.dataset.v==='true';return sess()}
+  if(t.dataset.up!=null||t.dataset.dn!=null){const k=+(t.dataset.up??t.dataset.dn),j=t.dataset.up!=null?k-1:k+1;[it.order[k],it.order[j]]=[it.order[j],it.order[k]];it.resp=it.order;return sess()}
+  if(a==='check'){it.done=true;it.ok=grade(it);record(it.q.id,it.ok);save();return sess()}
+  if(a==='prev'){X.i--;return sess()}
+  if(t.dataset.j!=null){X.i=+t.dataset.j;return sess()}
+  if(a==='finish'){const left=X.its.filter(x=>!(answered(x)&&x.resp)&&x.q.type!=='order').length;if(left&&!(await confirmBox(left+' question(s) unanswered. Finish anyway?','Finish')))return;return finishExam()}
+  if(a==='next'){const prevCase=it.c;if(X.i<X.its.length-1){X.i++;if(X.its[X.i].c!==prevCase){X.tab=0;X.caseOpen=true}return sess()}
+    if(!X.instant)return finishExam();if(X.review){X.finished=true;return sess()}X.finished=true;return sess()}}
+
+function importData(text){try{const j=JSON.parse(text);if(!j||typeof j.q!=='object')throw 0;P=Object.assign(defaults(),j,{settings:Object.assign(defaults().settings,j.settings)});save();toast('Imported progress for '+Object.keys(P.q).length+' questions');render()}catch(e){toast('That is not a valid backup')}}
+
+/* ---------- sync through a private GitHub gist (same design as Lexi) ---------- */
+let SY=ls.get(SKEY)||{};const syncState={busy:false,err:''};let syncTimer=0;
+const syncOn=()=>!!SY.token;
+function syncSoon(){if(!syncOn())return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(true),2500)}
+async function gh(path,opts={}){const r=await fetch('https://api.github.com'+path,Object.assign({},opts,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.token,'X-GitHub-Api-Version':'2022-11-28'}}));
+  if(r.status===401)throw new Error('GitHub rejected the token');if(r.status===403)throw new Error('Token lacks gist access, or rate limited');if(r.status===404)throw new Error('Sync file not found');if(!r.ok)throw new Error('GitHub error '+r.status);return r.json()}
+function mergeState(local,remote){const q={};
+  [remote.q||{},local.q||{}].forEach(src=>Object.keys(src).forEach(id=>{const v=src[id];if(!v)return;if(!q[id]||(v.updated||0)>=(q[id].updated||0))q[id]=v}));
+  const ex=new Map();[...(remote.exams||[]),...(local.exams||[])].forEach(e=>e&&e.at&&ex.set(e.at,e));
+  const newer=(local.settingsAt||0)>=(remote.settingsAt||0)?local:remote;
+  return{v:1,q,exams:[...ex.values()].sort((a,b)=>a.at-b.at),settings:Object.assign(defaults().settings,newer.settings||{}),settingsAt:Math.max(local.settingsAt||0,remote.settingsAt||0)}}
+async function findGist(){const l=await gh('/gists?per_page=100');const h=(l||[]).find(g=>g.files&&g.files[GIST_FILE]);return h?h.id:''}
+async function readGist(id){const g=await gh('/gists/'+id);const f=g.files&&g.files[GIST_FILE];if(!f)return null;const txt=f.truncated?await (await fetch(f.raw_url)).text():f.content;try{return JSON.parse(txt)}catch(e){return null}}
+async function writeGist(id,state){const files={[GIST_FILE]:{content:JSON.stringify(state)}};
+  if(id)return gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files})});return gh('/gists',{method:'POST',body:JSON.stringify({description:GIST_DESC,public:false,files})})}
+async function syncNow(quiet){if(!syncOn()||syncState.busy)return;if(X){syncSoon();return}
+  syncState.busy=true;syncState.err='';if(!quiet&&UI.tab==='more')render();
+  try{if(!SY.gistId){SY.gistId=await findGist();ls.set(SKEY,SY)}
+    const remote=SY.gistId?await readGist(SY.gistId):null;const merged=remote?mergeState(P,remote):P;
+    P=merged;save(true);if(!remote||JSON.stringify(remote)!==JSON.stringify(merged)){const g=await writeGist(SY.gistId,merged);if(g&&g.id&&!SY.gistId)SY.gistId=g.id}
+    SY.at=Date.now();ls.set(SKEY,SY);if(!quiet)toast('Synced')}
+  catch(e){syncState.err=(e&&e.message)||'Sync failed';if(!quiet)toast(syncState.err)}
+  finally{syncState.busy=false;if(!X)render()}}
+async function connectSync(token){token=(token||'').trim();if(!token){toast('Paste the token first');return}SY={token,gistId:'',at:0};ls.set(SKEY,SY);await syncNow(false);if(syncState.err){SY={};ls.set(SKEY,SY);render()}}
+function syncCard(lexiToken){if(!syncOn())return `<div class="card"><p class="small muted" style="margin-top:0">Progress is kept on this device only. Connect a GitHub token and every device using it shares one progress file (a secret gist on your account).</p>
+  ${lexiToken?`<button class="btn pri wide" data-a="lexi">Use the token from Lexi</button><p class="small muted">Lexi on this device already has a sync token with gist access. Progress goes to its own file, separate from your words.</p>`:''}
+  <ol class="small" style="padding-left:18px"><li>Open <a href="${TOKEN_URL}" target="_blank" rel="noopener">this GitHub page</a> — the gist scope is ticked.</li><li>Choose an expiration, then Generate token.</li><li>Paste it here; use the same token on your other devices.</li></ol>
+  <input class="inp" id="tok" type="password" placeholder="ghp_…" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn ${lexiToken?'':'pri'}" data-a="connect" style="margin-top:10px">Connect</button>
+  ${syncState.err?`<p class="small" style="color:var(--bad)">${esc(syncState.err)}</p>`:''}</div>`;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><span>Status</span><b>${syncState.busy?'syncing…':syncState.err?'problem':'connected'}</b></div>
+  <div class="row" style="justify-content:space-between"><span>Last sync</span><span class="small muted">${SY.at?new Date(SY.at).toLocaleString():'not yet'}</span></div>
+  ${syncState.err?`<p class="small" style="color:var(--bad)">${esc(syncState.err)}</p>`:''}<div class="row" style="margin-top:10px"><button class="btn pri" data-a="sync">Sync now</button><button class="btn danger" data-a="disc">Disconnect</button></div>
+  <p class="small muted">Answers, review schedule, flags and exam history merge across devices; the newest change to a question wins.</p></div>`}
+
+/* ---------- updates (same approach as Lexi) ---------- */
+async function forceUpdate(quiet){if(!quiet)toast('Checking for an update…');try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.update()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  const u=new URL(location.href);u.searchParams.set('u',Date.now().toString(36));setTimeout(()=>location.replace(u.toString()),300)}
+async function checkVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  if(!j.build||j.build===BUILD){sessionStorage.removeItem('sc100.upd');return}if(sessionStorage.getItem('sc100.upd')===j.build){toast('Version '+j.build+' is ready — More → Check for update');return}
+  sessionStorage.setItem('sc100.upd',j.build);forceUpdate(true)}catch(e){}}
+
+/* ---------- init ---------- */
+tabbar();
+fetch('questions.json',{cache:'no-cache'}).then(r=>r.json()).then(b=>{BANK=b;b.questions.forEach(q=>ALL[q.id]={q,c:null});b.cases.forEach(c=>c.questions.forEach(q=>ALL[q.id]={q,c}));render();if(syncOn())syncNow(true)})
+  .catch(()=>{$('#app').innerHTML='<div class="card"><h2>Questions could not load</h2><p>Check your connection and reopen the app.</p></div>'});
+if(location.search)history.replaceState(null,'',location.pathname+location.hash);
+checkVersion();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;checkVersion();if(syncOn())syncNow(true)});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update();setInterval(()=>reg.update(),9e5)}).catch(()=>{})}
+window.__t={get P(){return P},mergeState,record,startSession,get X(){return X}};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,4277 @@
+{
+ "version": "2026-11-30",
+ "blueprint": "SC-100 skills measured as of October 21, 2026",
+ "questions": [
+  {
+   "id": "D1-01",
+   "domain": 1,
+   "obj": "Ransomware resiliency",
+   "type": "single",
+   "stem": "Danubia Bank recovered from a human-operated ransomware attack last year only after paying the ransom. The CISO has budget for ONE major initiative this quarter and asks which to fund first, following Microsoft's ransomware protection guidance. Which initiative should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Deploy attack surface reduction (ASR) rules in block mode on all endpoints",
+     "why": "Part of 'make it hard to get in' — the third priority. Valuable, but it does not change whether you can recover without paying."
+    },
+    {
+     "id": "B",
+     "t": "Protect backups of business-critical systems against deletion and encryption, and regularly test restores",
+     "why": "Correct. Microsoft's first priority is 'prepare a recovery plan': attackers count on you being unable to recover without paying."
+    },
+    {
+     "id": "C",
+     "t": "Enforce Privileged Identity Management (PIM) for all privileged roles",
+     "why": "Part of 'limit the scope of damage' — the second priority."
+    },
+    {
+     "id": "D",
+     "t": "Require MFA for all remote access and VPN connections",
+     "why": "Part of 'make it hard to get in' — the third priority."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Microsoft orders ransomware protection as: 1) prepare a recovery plan (secure, tested backups), 2) limit the scope of damage (privileged access), 3) make it hard to get in (MFA, patching, ASR). The organization already paid once, which proves recovery was the gap.",
+   "ref": [
+    "Protect your organization against ransomware",
+    "https://learn.microsoft.com/en-us/security/ransomware/protect-against-ransomware"
+   ]
+  },
+  {
+   "id": "D1-02",
+   "domain": 1,
+   "obj": "Ransomware resiliency – BCDR",
+   "type": "single",
+   "stem": "Core banking VMs are protected by a Recovery Services vault. Threat intelligence shows attackers who obtain subscription Owner rights first disable soft delete and reduce backup retention. Requirements: critical vault operations must require approval from the security team, which administers a separate subscription; backup administrators must still be able to change policies after approval. What should you implement?",
+   "options": [
+    {
+     "id": "A",
+     "t": "A CanNotDelete resource lock on the vault",
+     "why": "A subscription Owner can remove the lock. It also does not stop retention reduction or soft delete changes."
+    },
+    {
+     "id": "B",
+     "t": "Lock immutability on the vault",
+     "why": "Blocks retention reduction permanently and irreversibly, but there is no approval workflow — backup admins could never reduce retention, even legitimately."
+    },
+    {
+     "id": "C",
+     "t": "Multi-user authorization (MUA) using a Resource Guard in the security team's subscription",
+     "why": "Correct. Critical operations require permissions on the Resource Guard, which the backup admin or a compromised Owner of the vault subscription does not hold."
+    },
+    {
+     "id": "D",
+     "t": "PIM with approval for the Backup Contributor role",
+     "why": "An attacker with Owner rights on the subscription bypasses Backup Contributor entirely."
+    }
+   ],
+   "answer": [
+    "C"
+   ],
+   "exp": "MUA for Azure Backup adds a second authorization layer through a Resource Guard owned by a different team (ideally in another subscription or tenant). Protected operations (disable soft delete, reduce retention, disable MUA) need access to the Resource Guard, which can be granted just in time.",
+   "ref": [
+    "Multi-user authorization using Resource Guard",
+    "https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept"
+   ]
+  },
+  {
+   "id": "D1-03",
+   "domain": 1,
+   "obj": "Ransomware resiliency – BCDR",
+   "type": "yesno",
+   "stem": "You are evaluating immutable vaults for Azure Backup. For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "After immutability is locked, it cannot be disabled.",
+     "a": true,
+     "why": "Locking is irreversible — that is the point of a locked immutable vault."
+    },
+    {
+     "t": "An immutable vault blocks changes to a backup policy that would reduce retention of existing recovery points.",
+     "a": true,
+     "why": "Operations that could lead to loss of backup data, such as reducing retention, are blocked."
+    },
+    {
+     "t": "An immutable vault on its own requires a second administrator to approve disabling soft delete.",
+     "a": false,
+     "why": "Approval by another party is what multi-user authorization (Resource Guard) provides, not immutability."
+    }
+   ],
+   "exp": "Immutable vaults and MUA are complementary: immutability prevents data-loss operations; MUA puts a second team in the approval path for critical operations.",
+   "ref": [
+    "Immutable vault for Azure Backup",
+    "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept"
+   ]
+  },
+  {
+   "id": "D1-04",
+   "domain": 1,
+   "obj": "Ransomware resiliency – BCDR",
+   "type": "multi",
+   "pick": 2,
+   "stem": "The infrastructure team states: 'We replicate all VMs to a second region with Azure Site Recovery, so we are covered for ransomware.' Which TWO statements should you include in your response?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Replication can carry encrypted or corrupted data to the secondary region, so it is not a substitute for isolated point-in-time backups",
+     "why": "Correct. Site Recovery is built for availability and DR, not for recovering from data corruption that already replicated."
+    },
+    {
+     "id": "B",
+     "t": "Site Recovery is sufficient if failover is tested every quarter",
+     "why": "Testing failover proves the DR process works, but does not solve replicated corruption."
+    },
+    {
+     "id": "C",
+     "t": "Backups used for ransomware recovery should be protected against modification by compromised administrative identities",
+     "why": "Correct. Attackers target backups first; soft delete, immutability and MUA keep them out of reach."
+    },
+    {
+     "id": "D",
+     "t": "Ransomware recovery only needs backups of servers, not of identity systems",
+     "why": "Wrong. Identity systems (AD DS, Entra Connect) are business-critical; without them you cannot restore access."
+    }
+   ],
+   "answer": [
+    "A",
+    "C"
+   ],
+   "exp": "Disaster recovery (replication) and ransomware recovery (immutable, isolated backups) solve different problems. A ransomware-resilient BCDR design needs backups that attackers holding admin rights cannot destroy.",
+   "ref": [
+    "Backup and restore plan to protect against ransomware",
+    "https://learn.microsoft.com/en-us/azure/security/fundamentals/backup-plan-to-protect-against-ransomware"
+   ]
+  },
+  {
+   "id": "D1-05",
+   "domain": 1,
+   "obj": "Evaluate solutions for security updates",
+   "type": "single",
+   "stem": "You must assess and deploy OS updates with scheduled maintenance windows for Windows and Linux servers running as Azure VMs, on-premises VMware VMs and AWS EC2 instances. You want ONE Azure-native solution with minimal additional infrastructure. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Windows Server Update Services (WSUS) with a downstream server in AWS",
+     "why": "Windows-only and requires infrastructure in each location."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Defender Vulnerability Management",
+     "why": "Assesses and prioritizes missing updates but does not deploy them on a schedule."
+    },
+    {
+     "id": "C",
+     "t": "Azure Update Manager, with non-Azure servers onboarded through Azure Arc",
+     "why": "Correct. Update Manager manages Azure VMs and Arc-enabled servers (on-premises and other clouds), for Windows and Linux, with maintenance configurations."
+    },
+    {
+     "id": "D",
+     "t": "Microsoft Intune update rings",
+     "why": "Intune update rings target Windows clients, not server fleets across clouds."
+    }
+   ],
+   "answer": [
+    "C"
+   ],
+   "exp": "Azure Arc projects non-Azure servers into Azure Resource Manager, so Azure-native tools such as Update Manager, Defender for Cloud and Azure Policy manage them like Azure VMs.",
+   "ref": [
+    "Azure Update Manager overview",
+    "https://learn.microsoft.com/en-us/azure/update-manager/overview"
+   ]
+  },
+  {
+   "id": "D1-06",
+   "domain": 1,
+   "obj": "Ransomware – prioritization of privileged access",
+   "type": "multi",
+   "pick": 2,
+   "stem": "Backups are now protected. In the next phase, 'limit the scope of damage', which TWO initiatives belong in this phase according to Microsoft's ransomware guidance?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Just-in-time elevation for privileged roles with PIM",
+     "why": "Correct. Privileged access is the core of limiting blast radius."
+    },
+    {
+     "id": "B",
+     "t": "Privileged access workstations for Tier 0 administrators",
+     "why": "Correct. Protecting the devices privileged accounts use is part of the privileged access strategy."
+    },
+    {
+     "id": "C",
+     "t": "Patching internet-facing VPN appliances",
+     "why": "This is 'make it hard to get in' — preventing initial access."
+    },
+    {
+     "id": "D",
+     "t": "Blocking legacy authentication protocols",
+     "why": "This is 'make it hard to get in' — preventing initial access."
+    }
+   ],
+   "answer": [
+    "A",
+    "B"
+   ],
+   "exp": "Phase 2 is about privileged access: protect admin accounts, devices and intermediaries so one compromised user does not lead to domain-wide encryption.",
+   "ref": [
+    "Protect your organization against ransomware",
+    "https://learn.microsoft.com/en-us/security/ransomware/protect-against-ransomware"
+   ]
+  },
+  {
+   "id": "D1-07",
+   "domain": 1,
+   "obj": "Protect against supply chain attacks",
+   "type": "single",
+   "stem": "Developers pull open-source packages directly from public npm and NuGet registries during builds in Azure DevOps. After a dependency-confusion incident, you must ensure builds only use packages that were vetted, while developers can still request new upstream packages. Which design best meets the requirement?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Azure Artifacts feeds with upstream sources as the only package source for pipelines, plus dependency scanning",
+     "why": "Correct. A controlled internal feed caches vetted versions; scanning catches known-vulnerable dependencies."
+    },
+    {
+     "id": "B",
+     "t": "Code-sign all internally built binaries",
+     "why": "Signing proves your output's origin; it does not control which third-party packages go into the build."
+    },
+    {
+     "id": "C",
+     "t": "Deploy Azure Web Application Firewall in front of the build agents",
+     "why": "WAF protects inbound HTTP to web apps, not package resolution."
+    },
+    {
+     "id": "D",
+     "t": "Run Microsoft Defender for Endpoint on build agents",
+     "why": "Useful for runtime threats on agents, but does not prevent a malicious package from being resolved and compiled."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Supply chain controls centre on governing what enters the build: private feeds, pinned versions, dependency review/scanning and SBOMs.",
+   "ref": [
+    "Azure Artifacts upstream sources",
+    "https://learn.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources"
+   ]
+  },
+  {
+   "id": "D1-08",
+   "domain": 1,
+   "obj": "Protect against insider attacks",
+   "type": "single",
+   "stem": "HR reports that employees who resign often copy client data before leaving. Requirement: automatically apply stricter DLP controls only to users whose behaviour indicates elevated risk, without manually maintaining user lists. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Entra ID Protection user risk policy",
+     "why": "User risk measures identity compromise (leaked credentials, anomalous sign-ins), not data-handling behaviour."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Purview Insider Risk Management with Adaptive Protection",
+     "why": "Correct. Adaptive Protection assigns insider risk levels and dynamically applies DLP (and Conditional Access) policies based on them."
+    },
+    {
+     "id": "C",
+     "t": "A DLP policy scoped to a security group maintained by HR",
+     "why": "Static and manual — fails the 'without manually maintaining lists' requirement."
+    },
+    {
+     "id": "D",
+     "t": "Microsoft Defender for Cloud Apps anomaly detection policies",
+     "why": "Generates alerts but does not dynamically tighten DLP scope."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Adaptive Protection connects Insider Risk Management signals (e.g., the HR resignation connector plus exfiltration activities) to DLP and Conditional Access, so controls follow the risk.",
+   "ref": [
+    "Adaptive Protection in Microsoft Purview",
+    "https://learn.microsoft.com/en-us/purview/insider-risk-management-adaptive-protection"
+   ]
+  },
+  {
+   "id": "D1-09",
+   "domain": 1,
+   "obj": "Align with MCSB",
+   "type": "yesno",
+   "stem": "For each statement about the Microsoft cloud security benchmark (MCSB), select Yes if it is true.",
+   "statements": [
+    {
+     "t": "MCSB v2 adds an Artificial Intelligence Security control domain.",
+     "a": true,
+     "why": "MCSB v2 (preview) introduces an AI Security domain with seven recommendations."
+    },
+    {
+     "t": "Defender for Cloud uses MCSB as the default standard for posture recommendations.",
+     "a": true,
+     "why": "MCSB is the default initiative behind Defender for Cloud recommendations and secure score."
+    },
+    {
+     "t": "MCSB is a regulatory framework, so passing it proves compliance with DORA.",
+     "a": false,
+     "why": "MCSB is a best-practice benchmark mapped to frameworks such as NIST and CIS; it does not prove legal compliance with any regulation."
+    }
+   ],
+   "exp": "Use MCSB as a technical control baseline. Map regulatory obligations (DORA, NIS2) to controls separately and track them with regulatory standards and Compliance Manager.",
+   "ref": [
+    "Microsoft cloud security benchmark introduction",
+    "https://learn.microsoft.com/en-us/security/benchmark/azure/introduction"
+   ]
+  },
+  {
+   "id": "D1-10",
+   "domain": 1,
+   "obj": "Design AI solutions aligned to MCSB",
+   "type": "single",
+   "stem": "Data scientists deploy fine-tuned models from public model hubs to production endpoints. Requirements: only models that passed a formal verification process may reach production, and there must be an audit trail of model origin. Which MCSB v2 control does this map to, and how should you enforce it?",
+   "options": [
+    {
+     "id": "A",
+     "t": "AI-1 'Ensure use of approved models' — enforce with Azure Policy and an approved model registry",
+     "why": "Correct. AI-1 targets supply chain risk from third-party models and requires traceability."
+    },
+    {
+     "id": "B",
+     "t": "AI-7 'Perform continuous AI red teaming' — run red-team exercises before each release",
+     "why": "Red teaming tests behaviour; it does not restrict which models can be deployed."
+    },
+    {
+     "id": "C",
+     "t": "DP-1 'Discover, classify, and label sensitive data' — label training data",
+     "why": "Data classification does not control model provenance."
+    },
+    {
+     "id": "D",
+     "t": "Content filtering on all model endpoints",
+     "why": "Mitigates harmful input and output, not untrusted model origin."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "MCSB v2 AI-1 requires that only formally approved models be deployed, to mitigate backdoored or tampered third-party models, with logging for audit.",
+   "ref": [
+    "MCSB v2 – Artificial Intelligence Security",
+    "https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-artificial-intelligence-security"
+   ]
+  },
+  {
+   "id": "D1-11",
+   "domain": 1,
+   "obj": "Strategy for secure AI adoption",
+   "type": "single",
+   "stem": "Teams are building generative AI apps on Azure OpenAI, Azure Machine Learning and Amazon Bedrock. The security team needs to discover these AI workloads, build an inventory of models and SDKs, and see attack paths that lead to grounding data. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Purview DSPM for AI",
+     "why": "Focuses on data used in AI interactions (Copilot, third-party AI apps), not cloud AI workload inventory and attack paths."
+    },
+    {
+     "id": "B",
+     "t": "Defender for AI services threat protection",
+     "why": "Provides runtime alerts (e.g., jailbreak attempts), not posture inventory and attack paths."
+    },
+    {
+     "id": "C",
+     "t": "AI security posture management in the Defender CSPM plan",
+     "why": "Correct. Defender CSPM discovers AI workloads across Azure and AWS, builds an AI bill of materials, and includes them in attack path analysis."
+    },
+    {
+     "id": "D",
+     "t": "Azure Resource Graph queries scheduled in Azure Automation",
+     "why": "Could list Azure resources only, with no AWS coverage, no AI BOM and no attack paths."
+    }
+   ],
+   "answer": [
+    "C"
+   ],
+   "exp": "Posture (what exists, how it's configured, which paths lead to it) is Defender CSPM; runtime threats are Defender for AI services; data risk in AI usage is Purview.",
+   "ref": [
+    "AI security posture management",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-security-posture"
+   ]
+  },
+  {
+   "id": "D1-12",
+   "domain": 1,
+   "obj": "Strategy for secure AI adoption",
+   "type": "single",
+   "stem": "A customer-facing chatbot uses Azure OpenAI with content filters enabled. The SOC requires incidents in the Defender portal when users attempt jailbreak or prompt-injection attacks, correlated with other signals about the same user. What should you add?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Nothing — content filters already block jailbreak attempts",
+     "why": "Blocking is not detection: filters do not raise SOC incidents correlated with other signals."
+    },
+    {
+     "id": "B",
+     "t": "Threat protection for AI services in Microsoft Defender for Cloud",
+     "why": "Correct. It raises security alerts for jailbreak and other AI threats, which flow into Defender XDR incidents."
+    },
+    {
+     "id": "C",
+     "t": "Microsoft Purview Communication Compliance",
+     "why": "Reviews internal communications for policy violations; not a threat detection source for an Azure AI app."
+    },
+    {
+     "id": "D",
+     "t": "Defender CSPM attack path analysis",
+     "why": "Posture analysis, not runtime detection of attack attempts."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Defender for AI services uses Prompt Shields signals and threat intelligence to alert on attacks against AI apps, integrated with Defender XDR for correlation.",
+   "ref": [
+    "Overview – AI threat protection",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection"
+   ]
+  },
+  {
+   "id": "D1-13",
+   "domain": 1,
+   "obj": "Align with the Zero Trust adoption framework",
+   "type": "order",
+   "stem": "The Zero Trust adoption framework walks each business scenario through the same lifecycle phases as the Cloud Adoption Framework. Arrange the phases in order.",
+   "items": [
+    {
+     "id": "s",
+     "t": "Define strategy"
+    },
+    {
+     "id": "p",
+     "t": "Plan"
+    },
+    {
+     "id": "r",
+     "t": "Ready"
+    },
+    {
+     "id": "a",
+     "t": "Adopt"
+    },
+    {
+     "id": "g",
+     "t": "Govern and manage"
+    }
+   ],
+   "answer": [
+    "s",
+    "p",
+    "r",
+    "a",
+    "g"
+   ],
+   "exp": "Zero Trust business scenario guidance (for example, secure remote and hybrid work) is structured along the CAF phases: Define strategy, Plan, Ready, Adopt, Govern and manage.",
+   "ref": [
+    "Zero Trust adoption framework overview",
+    "https://learn.microsoft.com/en-us/security/zero-trust/adopt/zero-trust-adoption-overview"
+   ]
+  },
+  {
+   "id": "D1-14",
+   "domain": 1,
+   "obj": "Align with MCRA",
+   "type": "single",
+   "stem": "You must present to the executive committee how Microsoft security capabilities map across identity, endpoints, SecOps, OT and multicloud, including how they cover the attack chain and integrate with third-party tools. Which Microsoft resource is designed for this?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft cloud security benchmark",
+     "why": "Prescriptive technical controls, not an architecture view of capabilities."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Cybersecurity Reference Architectures (MCRA)",
+     "why": "Correct. MCRA diagrams describe Microsoft's security capabilities, how they integrate with each other and with third-party platforms, and attack chain coverage."
+    },
+    {
+     "id": "C",
+     "t": "Azure Well-Architected Framework security pillar",
+     "why": "Workload-level design guidance, not an enterprise capability map."
+    },
+    {
+     "id": "D",
+     "t": "Cloud Adoption Framework Secure methodology",
+     "why": "Adoption and governance process, not a capability map."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Know which framework answers which question: MCRA = capabilities and integration; MCSB = controls; CAF = organizational adoption; WAF = individual workloads.",
+   "ref": [
+    "Microsoft Cybersecurity Reference Architectures",
+    "https://learn.microsoft.com/en-us/security/cybersecurity-reference-architecture/mcra"
+   ]
+  },
+  {
+   "id": "D1-15",
+   "domain": 1,
+   "obj": "Align with CAF and WAF",
+   "type": "yesno",
+   "stem": "For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "The Well-Architected Framework security pillar is applied primarily at the level of an individual workload.",
+     "a": true,
+     "why": "WAF reviews and guidance target workloads."
+    },
+    {
+     "t": "Security is one of the Azure landing zone design areas.",
+     "a": true,
+     "why": "Design areas include billing and tenant, identity and access, resource organization, network topology, security, management, governance, and platform automation/DevOps."
+    },
+    {
+     "t": "Adopting the Well-Architected Framework removes the need for a landing zone.",
+     "a": false,
+     "why": "Landing zones provide the platform foundation; WAF guides workloads that run on top of it."
+    }
+   ],
+   "exp": "CAF (including landing zones) shapes the organization and platform; WAF shapes each workload.",
+   "ref": [
+    "Azure landing zone design areas",
+    "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas"
+   ]
+  },
+  {
+   "id": "D1-16",
+   "domain": 1,
+   "obj": "Azure landing zones",
+   "type": "single",
+   "stem": "In an Azure landing zone hierarchy, workloads in the 'Corp' landing zones must never have public IP addresses, while internet-facing workloads in the 'Online' landing zones may. Policy must apply automatically to new subscriptions. Where should you assign the 'deny public IP' policy?",
+   "options": [
+    {
+     "id": "A",
+     "t": "The intermediate root management group",
+     "why": "Would also block the Online landing zones."
+    },
+    {
+     "id": "B",
+     "t": "Each Corp subscription individually",
+     "why": "Does not apply automatically to new subscriptions — manual drift."
+    },
+    {
+     "id": "C",
+     "t": "The Corp management group",
+     "why": "Correct. Subscriptions placed under Corp inherit the policy automatically; Online is unaffected."
+    },
+    {
+     "id": "D",
+     "t": "The Platform management group",
+     "why": "Platform holds identity, management and connectivity subscriptions, not application workloads."
+    }
+   ],
+   "answer": [
+    "C"
+   ],
+   "exp": "Assign policy at the lowest management group that covers every intended scope. Subscription placement then drives the guardrails (subscription democratization).",
+   "ref": [
+    "Azure landing zone policies",
+    "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups"
+   ]
+  },
+  {
+   "id": "D1-17",
+   "domain": 1,
+   "obj": "Azure landing zones",
+   "type": "single",
+   "stem": "In a hub-and-spoke Azure landing zone, where should the hub virtual network with Azure Firewall and the ExpressRoute gateway be deployed?",
+   "options": [
+    {
+     "id": "A",
+     "t": "In a Connectivity subscription under the Platform management group",
+     "why": "Correct. Shared networking is a platform responsibility in its own subscription."
+    },
+    {
+     "id": "B",
+     "t": "In each application landing zone subscription",
+     "why": "Duplicates the hub, breaks central inspection and increases cost."
+    },
+    {
+     "id": "C",
+     "t": "In the Management subscription alongside Log Analytics",
+     "why": "Management holds monitoring and automation, not networking."
+    },
+    {
+     "id": "D",
+     "t": "In the Sandbox management group",
+     "why": "Sandboxes are isolated from corporate networks by design."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "The platform landing zone separates Identity, Management and Connectivity subscriptions so each platform function has its own RBAC and policy boundary.",
+   "ref": [
+    "What is an Azure landing zone?",
+    "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/"
+   ]
+  },
+  {
+   "id": "D1-18",
+   "domain": 1,
+   "obj": "DevSecOps aligned with CAF",
+   "type": "single",
+   "stem": "Developers use both Azure DevOps and GitHub. Security must see IaC misconfigurations, exposed secrets and code vulnerabilities in one place, linked to the cloud resources they deploy, so code owners get remediation tasks. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Connect Azure DevOps and GitHub to Defender for Cloud DevOps security and run Microsoft Security DevOps / GitHub Advanced Security scanning in pipelines",
+     "why": "Correct. Findings surface in Defender for Cloud, with code-to-cloud context."
+    },
+    {
+     "id": "B",
+     "t": "Enable Defender for Servers Plan 2 on build agents",
+     "why": "Protects the agents, not code or IaC findings."
+    },
+    {
+     "id": "C",
+     "t": "Assign Azure Policy to deny non-compliant deployments",
+     "why": "Catches problems at deploy time (shift right), with no visibility of code or secrets in repos."
+    },
+    {
+     "id": "D",
+     "t": "Export pipeline logs to Microsoft Sentinel",
+     "why": "Logs are not code scanning results and give developers no actionable findings."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Defender for Cloud DevOps security consolidates scanning results across DevOps platforms and maps code to deployed resources, supporting shift-left with central visibility.",
+   "ref": [
+    "Overview of Defender for Cloud DevOps security",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-devops-introduction"
+   ]
+  },
+  {
+   "id": "D1-19",
+   "domain": 1,
+   "obj": "DevSecOps aligned with CAF",
+   "type": "single",
+   "stem": "A developer accidentally committed a storage account key to a GitHub repository. You must prevent this class of incident in the future at the earliest possible point. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Weekly secret scanning reports reviewed by the security team",
+     "why": "Detects after the secret is already in history — too late."
+    },
+    {
+     "id": "B",
+     "t": "GitHub secret scanning with push protection",
+     "why": "Correct. Push protection blocks pushes that contain supported secrets before they enter the repository."
+    },
+    {
+     "id": "C",
+     "t": "Rotate storage account keys every 30 days",
+     "why": "Shortens exposure but does not prevent the commit."
+    },
+    {
+     "id": "D",
+     "t": "Defender for Cloud agentless secret scanning on VMs",
+     "why": "Scans machine disks, not source repositories."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "The best answer is the earliest preventive control. Also design out the secret: use managed identities or Entra auth so there is no key to leak.",
+   "ref": [
+    "About push protection",
+    "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection"
+   ]
+  },
+  {
+   "id": "D1-20",
+   "domain": 1,
+   "obj": "Strategy for secure AI adoption",
+   "type": "multi",
+   "pick": 2,
+   "stem": "Leadership wants to allow approved generative AI tools while blocking unsanctioned AI apps and preventing employees from pasting sensitive data into any AI website from managed Windows devices. Which TWO components should you include?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Defender for Cloud Apps cloud app discovery, marking unapproved generative AI apps as unsanctioned",
+     "why": "Correct. Discovery plus 'unsanctioned' status can block those apps through Defender for Endpoint integration."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Purview endpoint DLP restricting paste and upload of sensitive content to sensitive service domains",
+     "why": "Correct. Endpoint DLP can block paste and upload of classified content to specified sites."
+    },
+    {
+     "id": "C",
+     "t": "Azure Firewall Premium with web categories",
+     "why": "Filters Azure egress traffic, not user devices browsing from anywhere."
+    },
+    {
+     "id": "D",
+     "t": "Entra ID Protection sign-in risk policy",
+     "why": "Assesses sign-in risk; unrelated to app sanctioning or data exfiltration to websites."
+    }
+   ],
+   "answer": [
+    "A",
+    "B"
+   ],
+   "exp": "Secure AI adoption combines app governance (which AI apps are allowed) with data controls (what may be shared with them).",
+   "ref": [
+    "Discover and govern generative AI apps",
+    "https://learn.microsoft.com/en-us/defender-cloud-apps/what-is-defender-for-cloud-apps"
+   ]
+  },
+  {
+   "id": "D1-21",
+   "domain": 1,
+   "obj": "Evaluate security and governance strategy with CAF/WAF",
+   "type": "single",
+   "stem": "A business unit has run a payments workload on Azure for two years. You must evaluate it against Well-Architected security guidance and produce a prioritized remediation list the workload team can track. What should you use first?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Azure Well-Architected Review assessment for the security pillar, combined with Azure Advisor recommendations",
+     "why": "Correct. The assessment is designed to evaluate a workload against WAF and produce prioritized recommendations."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Secure Score",
+     "why": "Microsoft 365 posture, not a workload architecture review."
+    },
+    {
+     "id": "C",
+     "t": "Microsoft Purview Compliance Manager",
+     "why": "Tracks regulatory assessments, not workload architecture."
+    },
+    {
+     "id": "D",
+     "t": "Cloud Adoption Framework strategy assessment",
+     "why": "Organization-level adoption readiness, not workload design."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "For an existing workload, the Well-Architected Review gives a structured evaluation; continuous posture tools (Defender for Cloud, Advisor) keep it current.",
+   "ref": [
+    "Azure Well-Architected Review",
+    "https://learn.microsoft.com/en-us/assessments/azure-architecture-review/"
+   ]
+  },
+  {
+   "id": "D1-22",
+   "domain": 1,
+   "obj": "Align with the Zero Trust adoption framework",
+   "type": "single",
+   "stem": "You need an automated baseline of your Microsoft 365 and Azure configuration that tests hundreds of settings against Microsoft's Zero Trust recommendations and runs locally without sending results to a third party. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Secure Score",
+     "why": "A posture score for Microsoft 365, but not a Zero Trust configuration test suite you run locally."
+    },
+    {
+     "id": "B",
+     "t": "The Microsoft Zero Trust Assessment tool",
+     "why": "Correct. An open-source PowerShell tool that tests configuration items across Microsoft 365 and Azure against Zero Trust best practices."
+    },
+    {
+     "id": "C",
+     "t": "Microsoft Purview Compliance Manager",
+     "why": "Regulatory assessments, not Zero Trust configuration tests."
+    },
+    {
+     "id": "D",
+     "t": "Defender CSPM attack path analysis",
+     "why": "Finds exploitable paths in cloud workloads; not a Zero Trust settings baseline."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "After assessing readiness, track progress through the Zero Trust adoption framework business scenarios.",
+   "ref": [
+    "Zero Trust assessment and progress tracking resources",
+    "https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-assessment-progress-tracking-resources"
+   ]
+  },
+  {
+   "id": "D2-01",
+   "domain": 2,
+   "obj": "Centralized logging and auditing",
+   "type": "single",
+   "stem": "You ingest about 2 TB/day of perimeter firewall logs into Microsoft Sentinel. They are needed for forensic hunting and must be retained for 5 years, but no near-real-time analytics rules run on them. You must minimize cost. What should you configure?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Ingest into the analytics tier with 2 years of interactive retention",
+     "why": "Most expensive option, and still does not reach 5 years."
+    },
+    {
+     "id": "B",
+     "t": "Ingest the table directly into the data lake tier with 5 years of total retention",
+     "why": "Correct. Lake-only ingestion is the low-cost tier for high-volume logs that are hunted or analysed only occasionally; total retention can go up to 12 years."
+    },
+    {
+     "id": "C",
+     "t": "Send the logs to a storage account and query them through an external table",
+     "why": "Cheap, but outside Sentinel hunting tools and governance — adds operational burden."
+    },
+    {
+     "id": "D",
+     "t": "Filter the logs at the source and keep only denied connections",
+     "why": "Loses forensic data needed for investigations."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Sentinel offers an analytics tier (real-time detections, interactive queries) and a data lake tier (low-cost, long-term). Network, firewall and proxy logs are the classic data lake candidates.",
+   "ref": [
+    "Manage data tiers and retention in Microsoft Sentinel",
+    "https://learn.microsoft.com/en-us/azure/sentinel/manage-data-overview"
+   ]
+  },
+  {
+   "id": "D2-02",
+   "domain": 2,
+   "obj": "Centralized logging and auditing",
+   "type": "yesno",
+   "stem": "Your organization has onboarded to the Microsoft Sentinel data lake. For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Data ingested into the analytics tier is mirrored to the data lake tier at no additional ingestion cost.",
+     "a": true,
+     "why": "Mirrored data with the same retention as the analytics tier doesn't incur extra charges."
+    },
+    {
+     "t": "Total retention in the data lake can be extended up to 12 years.",
+     "a": true,
+     "why": "Data lake retention extends long-term storage at low cost, up to 12 years."
+    },
+    {
+     "t": "Scheduled analytics rules provide near-real-time detection on tables ingested only into the data lake tier.",
+     "a": false,
+     "why": "Near-real-time detections belong to the analytics tier; the lake is for long-term storage, hunting and batch processing (for example KQL jobs)."
+    }
+   ],
+   "exp": "Design tiering per table: detection-relevant sources in analytics; high-volume and compliance data in the lake.",
+   "ref": [
+    "Log retention plans in Microsoft Sentinel",
+    "https://learn.microsoft.com/en-us/azure/sentinel/log-plans"
+   ]
+  },
+  {
+   "id": "D2-03",
+   "domain": 2,
+   "obj": "Centralized logging and auditing – Purview Audit",
+   "type": "single",
+   "stem": "A regulator requires that Microsoft 365 audit records for privileged mailbox and SharePoint activities be searchable for 10 years. Users have Microsoft 365 E5. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Audit (Standard) default retention",
+     "why": "Standard retention is far shorter than 10 years."
+    },
+    {
+     "id": "B",
+     "t": "Audit (Premium) retention policies with the 10-year audit log retention add-on licence",
+     "why": "Correct. Audit (Premium) supports custom retention policies; 10-year retention needs the add-on."
+    },
+    {
+     "id": "C",
+     "t": "Export audit logs to a Log Analytics workspace with interactive retention",
+     "why": "Analytics-tier interactive retention tops out well below 10 years and is costly."
+    },
+    {
+     "id": "D",
+     "t": "Litigation hold on all mailboxes",
+     "why": "Preserves mailbox content, not audit records."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Know the audit tiers: Standard has default retention; Premium adds longer retention, retention policies per activity, and higher-value events. 10 years requires the add-on.",
+   "ref": [
+    "Audit log retention policies",
+    "https://learn.microsoft.com/en-us/purview/audit-log-retention-policies"
+   ]
+  },
+  {
+   "id": "D2-04",
+   "domain": 2,
+   "obj": "SOAR with Sentinel and Defender XDR",
+   "type": "single",
+   "stem": "Incidents in Microsoft Sentinel are created from a third-party firewall's IDS alerts. When the severity is High, the source IP must be blocked on the firewall automatically, and the incident tagged. What should you implement?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Defender XDR automated investigation and response",
+     "why": "Remediates Microsoft-protected assets (endpoints, mailboxes); it cannot call a third-party firewall API."
+    },
+    {
+     "id": "B",
+     "t": "A Sentinel automation rule that triggers a Logic Apps playbook",
+     "why": "Correct. Automation rules handle conditions and tagging; the playbook calls the firewall API."
+    },
+    {
+     "id": "C",
+     "t": "A custom detection rule in Defender XDR",
+     "why": "Detects and can take Microsoft-native actions, but not firewall API calls."
+    },
+    {
+     "id": "D",
+     "t": "An Azure Monitor action group",
+     "why": "Notifies or calls webhooks from metric/log alerts; no incident tagging or orchestration."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Sentinel automation rules orchestrate (assign, tag, change severity, run playbooks); playbooks (Logic Apps) integrate with any API.",
+   "ref": [
+    "Automation in Microsoft Sentinel",
+    "https://learn.microsoft.com/en-us/azure/sentinel/automation/automation"
+   ]
+  },
+  {
+   "id": "D2-05",
+   "domain": 2,
+   "obj": "Detection and response with XDR and SIEM",
+   "type": "single",
+   "stem": "The SOC uses Microsoft Sentinel in the Azure portal and Defender XDR in the Defender portal. Analysts want one incident queue that correlates SIEM and XDR alerts, and the ability for automatic attack disruption to use Sentinel data. What should you do?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Connect Defender XDR to Sentinel with the data connector and stay in the Azure portal",
+     "why": "Gives incident sync, but not the unified Defender portal experience."
+    },
+    {
+     "id": "B",
+     "t": "Onboard the Sentinel workspace to the Microsoft Defender portal (unified SecOps platform)",
+     "why": "Correct. The unified platform correlates Sentinel and XDR alerts into one incident queue and extends XDR capabilities."
+    },
+    {
+     "id": "C",
+     "t": "Create a second Sentinel workspace only for XDR data",
+     "why": "Fragments data and doubles cost."
+    },
+    {
+     "id": "D",
+     "t": "Stream XDR events to Event Hubs and into a third-party SIEM",
+     "why": "Moves away from the requirement."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Microsoft's direction is Sentinel inside the Defender portal: one incident queue, advanced hunting across SIEM and XDR data, unified RBAC and automation.",
+   "ref": [
+    "Microsoft Sentinel in the Defender portal",
+    "https://learn.microsoft.com/en-us/azure/sentinel/microsoft-sentinel-defender-portal"
+   ]
+  },
+  {
+   "id": "D2-06",
+   "domain": 2,
+   "obj": "Threat detection coverage with MITRE ATT&CK",
+   "type": "single",
+   "stem": "The CISO asks which MITRE ATT&CK techniques your active Sentinel detections cover, and which available rule templates would close gaps. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "The MITRE ATT&CK page in Microsoft Sentinel",
+     "why": "Correct. It shows coverage from active scheduled and NRT rules, and simulated coverage from available templates."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Secure Score",
+     "why": "Scores configuration posture, not detection coverage."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Cloud regulatory compliance dashboard",
+     "why": "Control compliance, not ATT&CK detection coverage."
+    },
+    {
+     "id": "D",
+     "t": "Exposure Management attack paths",
+     "why": "Shows exploitable paths, not detection coverage."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "For OT, remember the ICS matrix: Defender for IoT alerts map to ATT&CK for ICS techniques.",
+   "ref": [
+    "Understand security coverage by the MITRE ATT&CK framework",
+    "https://learn.microsoft.com/en-us/azure/sentinel/mitre-coverage"
+   ]
+  },
+  {
+   "id": "D2-07",
+   "domain": 2,
+   "obj": "Monitoring for hybrid and multicloud",
+   "type": "multi",
+   "pick": 2,
+   "stem": "You must send Linux syslog from on-premises servers and AWS CloudTrail management events to Microsoft Sentinel, using supported, Azure-managed collection where possible. Which TWO components should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Azure Arc on the on-premises Linux servers with the Azure Monitor Agent and a data collection rule",
+     "why": "Correct. AMA on Arc-enabled servers is the supported collection method for syslog."
+    },
+    {
+     "id": "B",
+     "t": "The Amazon Web Services S3 data connector for CloudTrail",
+     "why": "Correct. Sentinel pulls CloudTrail logs from an S3 bucket via SQS."
+    },
+    {
+     "id": "C",
+     "t": "The legacy Log Analytics agent (MMA/OMS) on the Linux servers",
+     "why": "Retired — not a valid design."
+    },
+    {
+     "id": "D",
+     "t": "Defender for Servers Plan 2 on AWS EC2 to collect CloudTrail",
+     "why": "Defender for Servers protects machines; it does not ship CloudTrail into Sentinel."
+    }
+   ],
+   "answer": [
+    "A",
+    "B"
+   ],
+   "exp": "Hybrid monitoring pattern: Arc + AMA + data collection rules for machines; native connectors for cloud provider logs.",
+   "ref": [
+    "Connect Sentinel to AWS S3",
+    "https://learn.microsoft.com/en-us/azure/sentinel/connect-aws"
+   ]
+  },
+  {
+   "id": "D2-08",
+   "domain": 2,
+   "obj": "Agent identities with Entra Agent ID",
+   "type": "single",
+   "stem": "An AI agent in Microsoft 365 acts on behalf of signed-in users (on-behalf-of flow) to read SharePoint files. You must require a compliant device for this access. How should you scope the Conditional Access policy?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Assign the policy to the agent identity",
+     "why": "In OBO flows, the user is the subject of the token, so agent-identity targeting doesn't apply."
+    },
+    {
+     "id": "B",
+     "t": "Assign the policy to the users and groups who use the agent",
+     "why": "Correct. For agents acting on behalf of a user, CA targets the users; the token exchange is also evaluated."
+    },
+    {
+     "id": "C",
+     "t": "Assign the policy to the agent identity blueprint",
+     "why": "Blueprints govern creation of agent identities; this flow is about user access."
+    },
+    {
+     "id": "D",
+     "t": "Assign the policy to all workload identities",
+     "why": "Workload identity policies apply to service principals, not the OBO user flow."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Know the three access patterns: on behalf of a user (target users), as an application/autonomous (target agent identities), and agent user accounts.",
+   "ref": [
+    "Conditional Access for agents",
+    "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id"
+   ]
+  },
+  {
+   "id": "D2-09",
+   "domain": 2,
+   "obj": "Agent identities with Entra Agent ID",
+   "type": "yesno",
+   "stem": "You are designing Conditional Access for autonomous agents registered with Microsoft Entra Agent ID. For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "A CA policy targeting agent identities can require MFA as a grant control.",
+     "a": false,
+     "why": "Agents can't satisfy interactive controls like MFA; the typical control is Block, with conditions such as agent risk."
+    },
+    {
+     "t": "CA cannot govern an agent that calls a resource with an API key instead of Entra ID authentication.",
+     "a": true,
+     "why": "API-key access bypasses Entra ID token issuance, so CA never evaluates it."
+    },
+    {
+     "t": "CA for agents is not enforced if security defaults are enabled in the tenant.",
+     "a": true,
+     "why": "Security defaults and CA are mutually exclusive."
+    }
+   ],
+   "exp": "Design point: require Entra authentication for agents (disable key-based access) so CA and ID Protection signals apply.",
+   "ref": [
+    "Conditional Access for agents",
+    "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id"
+   ]
+  },
+  {
+   "id": "D2-10",
+   "domain": 2,
+   "obj": "Modern authentication – CAE",
+   "type": "yesno",
+   "stem": "For each statement about continuous access evaluation (CAE), select Yes if it is true.",
+   "statements": [
+    {
+     "t": "When a user account is disabled, CAE-capable services such as Exchange Online can revoke access in near real time instead of waiting for token expiry.",
+     "a": true,
+     "why": "Account disable or delete is a critical event."
+    },
+    {
+     "t": "CAE applies automatically to every third-party SaaS app integrated with Entra ID SSO.",
+     "a": false,
+     "why": "The resource provider must support CAE; most third-party apps don't."
+    },
+    {
+     "t": "Strict location enforcement can block access when the client's IP address is outside the allowed named locations.",
+     "a": true,
+     "why": "CAE strict enforcement evaluates IP-based location policies at the resource."
+    }
+   ],
+   "exp": "CAE shortens the gap between a security event and enforcement for supported Microsoft services.",
+   "ref": [
+    "Continuous access evaluation",
+    "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation"
+   ]
+  },
+  {
+   "id": "D2-11",
+   "domain": 2,
+   "obj": "Modern authentication – protected actions",
+   "type": "single",
+   "stem": "Administrators with the Conditional Access Administrator role must authenticate with phishing-resistant MFA, from a compliant device, immediately before they change or delete CA policies — even if they already signed in with weaker MFA. What should you configure?",
+   "options": [
+    {
+     "id": "A",
+     "t": "A CA policy requiring phishing-resistant MFA for the Microsoft Admin Portals app",
+     "why": "Applies at sign-in to the portal, not at the moment of the sensitive action."
+    },
+    {
+     "id": "B",
+     "t": "Protected actions linked to a CA authentication context",
+     "why": "Correct. Protected actions trigger step-up authentication when the specific permission is used."
+    },
+    {
+     "id": "C",
+     "t": "PIM activation requiring MFA",
+     "why": "Applies at role activation, not at each sensitive operation, and doesn't enforce the authentication strength at action time."
+    },
+    {
+     "id": "D",
+     "t": "Sign-in frequency set to every time",
+     "why": "Forces re-authentication broadly, without targeting the action or requiring a specific strength."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Protected actions assign a CA authentication context to permissions such as updating CA policies or cross-tenant access settings.",
+   "ref": [
+    "What are protected actions in Microsoft Entra ID?",
+    "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/protected-actions-overview"
+   ]
+  },
+  {
+   "id": "D2-12",
+   "domain": 2,
+   "obj": "External identities – B2B",
+   "type": "single",
+   "stem": "Employees of a partner fintech (with its own Entra tenant) must collaborate in Teams shared channels with your staff. Requirements: no guest accounts in your directory, and inbound access limited to the partner's users who passed MFA in their home tenant. What should you configure?",
+   "options": [
+    {
+     "id": "A",
+     "t": "B2B collaboration guest invitations with an access package",
+     "why": "Creates guest accounts — violates the requirement."
+    },
+    {
+     "id": "B",
+     "t": "B2B direct connect in cross-tenant access settings, trusting MFA from the partner tenant",
+     "why": "Correct. Shared channels use B2B direct connect; trust settings accept the partner's MFA claims."
+    },
+    {
+     "id": "C",
+     "t": "Microsoft Entra External ID for customers",
+     "why": "Designed for consumer and customer apps (CIAM), not workforce collaboration."
+    },
+    {
+     "id": "D",
+     "t": "Cross-tenant synchronization",
+     "why": "Creates B2B user objects in the target tenant."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Choose B2B collaboration (guest objects) vs B2B direct connect (no guest objects, Teams shared channels) based on the 'no accounts in my directory' constraint.",
+   "ref": [
+    "Cross-tenant access overview",
+    "https://learn.microsoft.com/en-us/entra/external-id/cross-tenant-access-overview"
+   ]
+  },
+  {
+   "id": "D2-13",
+   "domain": 2,
+   "obj": "External identities – decentralized identity",
+   "type": "single",
+   "stem": "Contractors are onboarded through a staffing agency. You want the agency to issue a cryptographically verifiable employment credential that contractors hold in a wallet and present during onboarding, without a federation trust between tenants. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "SAML federation with the staffing agency",
+     "why": "Requires a federation trust and doesn't give the user a portable credential."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Entra Verified ID",
+     "why": "Correct. Based on decentralized identifiers and verifiable credentials; the issuer signs, the user holds, you verify."
+    },
+    {
+     "id": "C",
+     "t": "Entitlement management connected organizations",
+     "why": "Governs access for external users from a known directory; doesn't issue verifiable credentials."
+    },
+    {
+     "id": "D",
+     "t": "Microsoft Entra External ID for customers with social identity providers",
+     "why": "Authentication, not verification of claims issued by a third party."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Verified ID suits onboarding, Face Check and attribute verification where no direct trust exists.",
+   "ref": [
+    "Introduction to Microsoft Entra Verified ID",
+    "https://learn.microsoft.com/en-us/entra/verified-id/decentralized-identifier-overview"
+   ]
+  },
+  {
+   "id": "D2-14",
+   "domain": 2,
+   "obj": "Entra ID in hybrid environments",
+   "type": "single",
+   "stem": "You acquired a company with its own AD DS forest. There is no network connectivity or trust between that forest and your corporate forest, which already synchronizes to Entra ID. You must synchronize the acquired users into your tenant with minimal on-premises infrastructure. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Add the forest to the existing Microsoft Entra Connect Sync server",
+     "why": "Connect Sync needs line of sight to each forest from the sync server — no connectivity exists."
+    },
+    {
+     "id": "B",
+     "t": "Deploy Microsoft Entra Cloud Sync provisioning agents in the acquired forest",
+     "why": "Correct. Cloud Sync supports disconnected forests with lightweight agents, and can coexist with Connect Sync."
+    },
+    {
+     "id": "C",
+     "t": "Create a forest trust and then add the forest to Connect Sync",
+     "why": "Network and trust work contradict 'minimal infrastructure' and aren't needed."
+    },
+    {
+     "id": "D",
+     "t": "Invite the acquired users as B2B guests",
+     "why": "They should become members of your workforce tenant, not guests."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Cloud Sync is the recommended choice for disconnected forests (mergers and acquisitions) and lightweight footprints.",
+   "ref": [
+    "What is Microsoft Entra Cloud Sync?",
+    "https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/what-is-cloud-sync"
+   ]
+  },
+  {
+   "id": "D2-15",
+   "domain": 2,
+   "obj": "Manage secrets, keys and certificates",
+   "type": "single",
+   "stem": "An insider with Key Vault Contributor and Key Vault Administrator rights could delete and then permanently purge the keys used for customer-managed encryption, making data unrecoverable. Which Key Vault setting prevents permanent deletion during the retention period?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Soft delete only",
+     "why": "Soft-deleted objects can still be purged by a user with purge permission."
+    },
+    {
+     "id": "B",
+     "t": "Purge protection",
+     "why": "Correct. With purge protection on, deleted vaults and objects can't be purged until the retention period ends — by anyone, including Microsoft."
+    },
+    {
+     "id": "C",
+     "t": "A CanNotDelete resource lock",
+     "why": "Applies to the vault resource only; doesn't stop deletion of keys inside it, and Owners can remove locks."
+    },
+    {
+     "id": "D",
+     "t": "Azure RBAC deny assignments",
+     "why": "Customers can't create deny assignments directly."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Customer-managed key scenarios (Storage, SQL TDE, Disk Encryption) typically require soft delete and purge protection.",
+   "ref": [
+    "Azure Key Vault soft-delete overview",
+    "https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview"
+   ]
+  },
+  {
+   "id": "D2-16",
+   "domain": 2,
+   "obj": "Harden AD DS",
+   "type": "multi",
+   "pick": 2,
+   "stem": "You are writing hardening requirements for AD DS. Which TWO requirements reduce credential theft risk for privileged and service accounts?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Add Tier 0 administrator accounts to the Protected Users group",
+     "why": "Correct. Protected Users blocks NTLM, DES/RC4 in Kerberos pre-auth, delegation and credential caching for members."
+    },
+    {
+     "id": "B",
+     "t": "Use group Managed Service Accounts (gMSA) for services where supported",
+     "why": "Correct. gMSA passwords are long, random and rotated automatically."
+    },
+    {
+     "id": "C",
+     "t": "Configure unconstrained delegation on application servers to simplify Kerberos",
+     "why": "Unconstrained delegation exposes TGTs — a classic escalation path."
+    },
+    {
+     "id": "D",
+     "t": "Set service account passwords to never expire to avoid outages",
+     "why": "Static long-lived passwords enable Kerberoasting and persistence."
+    }
+   ],
+   "answer": [
+    "A",
+    "B"
+   ],
+   "exp": "Combine with Microsoft Defender for Identity to detect attacks such as Kerberoasting, DCSync and pass-the-hash.",
+   "ref": [
+    "Protected Users security group",
+    "https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group"
+   ]
+  },
+  {
+   "id": "D2-17",
+   "domain": 2,
+   "obj": "Validate CA alignment with Zero Trust",
+   "type": "single",
+   "stem": "You have 60 Conditional Access policies built over five years. You must find sign-ins that are not covered by any policy, such as legacy authentication or apps excluded everywhere. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "The Conditional Access gap analyzer workbook",
+     "why": "Correct. It finds gaps such as legacy auth, users without MFA coverage and apps not covered by policies."
+    },
+    {
+     "id": "B",
+     "t": "The What If tool for each user",
+     "why": "Evaluates one simulated sign-in at a time — not scalable for gap discovery."
+    },
+    {
+     "id": "C",
+     "t": "Microsoft Secure Score",
+     "why": "Recommends controls but doesn't analyse coverage gaps in your actual sign-ins."
+    },
+    {
+     "id": "D",
+     "t": "Report-only mode for all policies",
+     "why": "Shows impact of policies, not sign-ins that no policy covers."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Validation workflow: gap analysis on sign-in logs, report-only for new policies, What If for edge cases.",
+   "ref": [
+    "Conditional Access gap analyzer workbook",
+    "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/workbook-conditional-access-gap-analyzer"
+   ]
+  },
+  {
+   "id": "D2-18",
+   "domain": 2,
+   "obj": "Enterprise access model",
+   "type": "yesno",
+   "stem": "For each statement about Microsoft's enterprise access model, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Entra ID Global Administrators and AD DS domain controllers belong to the control plane.",
+     "a": true,
+     "why": "The control plane covers identity and other systems that control the whole estate (formerly Tier 0)."
+    },
+    {
+     "t": "An engineer who manages Azure virtual networks for all subscriptions operates in the management plane.",
+     "a": true,
+     "why": "Management plane = management of cloud resources and infrastructure."
+    },
+    {
+     "t": "Application owners managing data inside a single app operate in the control plane.",
+     "a": false,
+     "why": "That is the data/workload plane."
+    }
+   ],
+   "exp": "The enterprise access model replaces the legacy tier model with control plane, management plane, data/workload plane, plus user access and app access paths.",
+   "ref": [
+    "Enterprise access model",
+    "https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model"
+   ]
+  },
+  {
+   "id": "D2-19",
+   "domain": 2,
+   "obj": "Assign and delegate privileged roles",
+   "type": "single",
+   "stem": "The 'Payments Ops' team needs just-in-time access to a bundle of permissions: an Entra role, Contributor on two Azure subscriptions and membership-based access to an internal app. Activation must need approval and expire after 4 hours, and you want to manage it as one unit. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Separate PIM eligible assignments for each role",
+     "why": "Works, but isn't one unit — three activations and three approvals."
+    },
+    {
+     "id": "B",
+     "t": "A role-assignable group holding the permissions, with PIM for Groups eligible membership",
+     "why": "Correct. Activating membership grants all permissions assigned to the group, with one approval flow."
+    },
+    {
+     "id": "C",
+     "t": "An access package with a 4-hour expiry",
+     "why": "Entitlement management grants time-bound access, but isn't JIT elevation with activation for privileged roles."
+    },
+    {
+     "id": "D",
+     "t": "A custom Azure RBAC role combining all permissions",
+     "why": "Can't include Entra roles or app access, and gives standing access."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "PIM for Groups is the pattern for bundled JIT. Use role-assignable groups when the group holds Entra roles.",
+   "ref": [
+    "PIM for Groups",
+    "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups"
+   ]
+  },
+  {
+   "id": "D2-20",
+   "domain": 2,
+   "obj": "Evaluate access review management",
+   "type": "single",
+   "stem": "Guest users who haven't signed in for 90 days must be removed automatically, and other guests must be confirmed by sponsors each quarter. Which design meets this with minimal effort?",
+   "options": [
+    {
+     "id": "A",
+     "t": "A quarterly access review of all guests, reviewers = sponsors/managers, with the inactive-users filter, auto-apply and 'Remove access' as the action for denied or unreviewed users",
+     "why": "Correct. One recurring review covers both the inactivity and attestation requirements."
+    },
+    {
+     "id": "B",
+     "t": "A PowerShell script that deletes guests based on sign-in logs",
+     "why": "Custom code, no attestation trail."
+    },
+    {
+     "id": "C",
+     "t": "A Conditional Access policy blocking guests after 90 days",
+     "why": "CA can't evaluate inactivity periods; access remains provisioned."
+    },
+    {
+     "id": "D",
+     "t": "Lifecycle workflows for leavers",
+     "why": "Lifecycle workflows target employees from HR attributes, not guest attestation."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Access reviews support inactive-user scoping, recurrence, auto-apply and removal — use them for guests and privileged roles.",
+   "ref": [
+    "What are access reviews?",
+    "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview"
+   ]
+  },
+  {
+   "id": "D2-21",
+   "domain": 2,
+   "obj": "Governance of Entra ID – entitlement management",
+   "type": "single",
+   "stem": "Users from three partner organizations need access to a SharePoint site, a Teams team and an app. Partners must be able to request access themselves, their internal sponsor approves, access expires after 180 days, and partner accounts are removed when they no longer hold any assignment. What should you implement?",
+   "options": [
+    {
+     "id": "A",
+     "t": "An access package in entitlement management for the connected organizations, with approval, expiration and external user lifecycle settings",
+     "why": "Correct. Covers self-service requests, approval, expiry and automatic removal of external users."
+    },
+    {
+     "id": "B",
+     "t": "Bulk B2B invitations and quarterly access reviews",
+     "why": "No self-service request or automatic lifecycle."
+    },
+    {
+     "id": "C",
+     "t": "B2B direct connect",
+     "why": "Works only for Teams shared channels; not SharePoint sites or apps."
+    },
+    {
+     "id": "D",
+     "t": "Dynamic groups based on the guest's domain",
+     "why": "No approval or expiry; grants access to anyone from that domain."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Entitlement management = who can request what, with whose approval, for how long — including governing the lifecycle of external users.",
+   "ref": [
+    "What is entitlement management?",
+    "https://learn.microsoft.com/en-us/entra/id-governance/entitlement-management-overview"
+   ]
+  },
+  {
+   "id": "D2-22",
+   "domain": 2,
+   "obj": "Securing administration of multicloud",
+   "type": "single",
+   "stem": "AWS administrators currently use long-lived IAM users. You must centralize authentication in Entra ID, enforce Conditional Access and provide just-in-time privileged access to AWS accounts. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Entra ID SSO to AWS IAM Identity Center with SCIM provisioning, and PIM for Groups for the groups mapped to AWS permission sets",
+     "why": "Correct. One identity plane, CA at sign-in, JIT via group membership activation."
+    },
+    {
+     "id": "B",
+     "t": "Store AWS access keys in Azure Key Vault and rotate them monthly",
+     "why": "Still long-lived credentials, no CA, no JIT."
+    },
+    {
+     "id": "C",
+     "t": "B2B invite AWS administrators into the tenant",
+     "why": "Doesn't change how they authenticate to AWS."
+    },
+    {
+     "id": "D",
+     "t": "Defender CSPM CIEM recommendations",
+     "why": "Finds over-permissioned identities but doesn't provide the authentication or JIT design."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Pattern for multicloud admin: federate to the cloud's identity service, provision groups, use PIM for Groups for JIT, then use CIEM to continuously right-size.",
+   "ref": [
+    "Microsoft Entra SSO integration with AWS IAM Identity Center",
+    "https://learn.microsoft.com/en-us/entra/identity/saas-apps/aws-single-sign-on-tutorial"
+   ]
+  },
+  {
+   "id": "D2-23",
+   "domain": 2,
+   "obj": "Cloud infrastructure entitlement management",
+   "type": "single",
+   "stem": "You need CIEM across Azure, AWS and GCP to identify unused and excessive permissions on human and workload identities. Microsoft Entra Permissions Management is no longer available. Which Microsoft solution should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "The Defender CSPM plan in Microsoft Defender for Cloud, with Permissions Management (CIEM) enabled",
+     "why": "Correct. CIEM capabilities continue within Defender CSPM."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Entra ID Governance access reviews",
+     "why": "Reviews assignments you define; doesn't analyse cloud permission usage across providers."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Servers Plan 2",
+     "why": "Machine protection, not identity entitlements."
+    },
+    {
+     "id": "D",
+     "t": "Foundational CSPM",
+     "why": "Free posture tier; CIEM needs Defender CSPM."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "CIEM in Defender CSPM analyses identity configuration and activity; AWS SSO identities need CloudTrail ingestion and GCP needs Cloud Logging ingestion for full coverage.",
+   "ref": [
+    "Permissions Management (CIEM) in Defender for Cloud",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/permissions-management"
+   ]
+  },
+  {
+   "id": "D2-24",
+   "domain": 2,
+   "obj": "Secure workstations for privileged access",
+   "type": "single",
+   "stem": "Privileged access workstations (PAWs) are Intune-managed and tagged with a device extension attribute 'PAW'. Administrators must only be able to reach Azure and Entra admin portals from PAWs. Which Conditional Access design achieves this?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Block access to Microsoft Admin Portals for privileged roles, excluding devices that match a device filter for the PAW attribute and that are compliant",
+     "why": "Correct. A device filter precisely identifies PAWs; compliance adds health assurance."
+    },
+    {
+     "id": "B",
+     "t": "Require a Microsoft Entra hybrid joined device for admins",
+     "why": "Any hybrid-joined workstation would qualify, not just PAWs."
+    },
+    {
+     "id": "C",
+     "t": "Named location restricting admins to the office IP range",
+     "why": "Network location is not device trust; standard desktops in the office would pass."
+    },
+    {
+     "id": "D",
+     "t": "Require an approved client app",
+     "why": "Applies to mobile app protection scenarios, not admin portal access."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Filters for devices let CA target or exclude specific device classes (PAW, kiosk) using device attributes.",
+   "ref": [
+    "Filter for devices in Conditional Access",
+    "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-condition-filters-for-devices"
+   ]
+  },
+  {
+   "id": "D2-25",
+   "domain": 2,
+   "obj": "Governance of Entra ID – emergency access",
+   "type": "yesno",
+   "stem": "You are designing emergency access (break-glass) accounts. For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Emergency access accounts should use phishing-resistant authentication such as FIDO2 or passkeys, because mandatory MFA for Azure admin portals also applies to them.",
+     "a": true,
+     "why": "Microsoft recommends phishing-resistant methods for emergency accounts, and mandatory MFA enforcement covers them."
+    },
+    {
+     "t": "Emergency access accounts should be synchronized from on-premises AD DS so they can be recovered from AD backups.",
+     "a": false,
+     "why": "They must be cloud-only, to survive an on-premises outage or compromise."
+    },
+    {
+     "t": "Sign-ins by emergency access accounts should trigger an alert.",
+     "a": true,
+     "why": "Any use should be investigated, for example through an alert rule on sign-in logs."
+    }
+   ],
+   "exp": "Typical design: two cloud-only accounts, permanent Global Administrator, phishing-resistant credentials stored separately, excluded selectively from CA policies, and monitored.",
+   "ref": [
+    "Manage emergency access accounts",
+    "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access"
+   ]
+  },
+  {
+   "id": "D2-26",
+   "domain": 2,
+   "obj": "Azure Policy for security and compliance",
+   "type": "single",
+   "stem": "Log Analytics workspaces tagged 'regulatory=true' hold audit evidence. Subscription Owners must not be able to delete them, but must still be able to modify their configuration. Policy is assigned at a management group the Owners can't change. Which Azure Policy effect should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Deny",
+     "why": "Blocks create and update requests that don't comply, so it would also block configuration changes — not just deletion."
+    },
+    {
+     "id": "B",
+     "t": "DenyAction",
+     "why": "Correct. DenyAction blocks DELETE requests on matching resources while allowing other operations."
+    },
+    {
+     "id": "C",
+     "t": "Audit",
+     "why": "Only reports — deletion still succeeds."
+    },
+    {
+     "id": "D",
+     "t": "A CanNotDelete resource lock",
+     "why": "Not a policy effect, and subscription Owners can remove locks."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "DenyAction protects resources from deletion at scale; it's useful for evidence stores, diagnostic workspaces and Key Vaults.",
+   "ref": [
+    "Azure Policy denyAction effect",
+    "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deny-action"
+   ]
+  },
+  {
+   "id": "D2-27",
+   "domain": 2,
+   "obj": "Validate alignment with regulatory standards using Defender for Cloud",
+   "type": "multi",
+   "pick": 2,
+   "stem": "In Defender for Cloud you must show compliance against ISO/IEC 27001 and against 15 internal bank controls that have no built-in equivalent, all in the regulatory compliance dashboard. Which TWO actions should you perform?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Add the built-in ISO 27001 standard to the subscriptions or management group",
+     "why": "Correct. Built-in standards appear in the regulatory compliance dashboard once assigned."
+    },
+    {
+     "id": "B",
+     "t": "Create a custom standard (built from policy definitions) for the internal controls and assign it",
+     "why": "Correct. Custom standards show alongside built-in ones."
+    },
+    {
+     "id": "C",
+     "t": "Export Secure Score to Excel monthly",
+     "why": "Not a compliance mapping."
+    },
+    {
+     "id": "D",
+     "t": "Create custom recommendations in Microsoft Secure Score",
+     "why": "Secure Score is for Microsoft 365 and doesn't feed the Defender for Cloud dashboard."
+    }
+   ],
+   "answer": [
+    "A",
+    "B"
+   ],
+   "exp": "MCSB is the default; add regulatory and custom standards to measure against your obligations.",
+   "ref": [
+    "Regulatory compliance in Defender for Cloud",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/regulatory-compliance-dashboard"
+   ]
+  },
+  {
+   "id": "D2-28",
+   "domain": 2,
+   "obj": "Translate compliance requirements into controls",
+   "type": "single",
+   "stem": "The compliance office must track DORA readiness across Microsoft 365 and Azure: assign improvement actions to owners, store evidence, and see a progress score. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Purview Compliance Manager with a DORA regulatory assessment template",
+     "why": "Correct. Compliance Manager provides templates, improvement actions, owners, evidence and a compliance score."
+    },
+    {
+     "id": "B",
+     "t": "Defender for Cloud regulatory compliance dashboard only",
+     "why": "Covers technical controls on cloud resources, not organizational actions, evidence and Microsoft 365."
+    },
+    {
+     "id": "C",
+     "t": "Microsoft Secure Score",
+     "why": "Security posture, not regulatory tracking."
+    },
+    {
+     "id": "D",
+     "t": "Azure Policy guest configuration",
+     "why": "Audits machine settings; doesn't track a regulation."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Translate requirements into controls: Compliance Manager for the regulation-level programme; Azure Policy and Defender for Cloud standards for technical enforcement and evidence.",
+   "ref": [
+    "Microsoft Purview Compliance Manager",
+    "https://learn.microsoft.com/en-us/purview/compliance-manager"
+   ]
+  },
+  {
+   "id": "D3-01",
+   "domain": 3,
+   "obj": "Posture management with Defender for Cloud",
+   "type": "single",
+   "stem": "You want Defender for Cloud to show how an internet-exposed VM with a critical vulnerability could be used to reach a storage account containing sensitive data, and to query relationships across resources. Foundational CSPM is enabled today. What is the minimum you must enable?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Nothing — Foundational CSPM includes attack path analysis",
+     "why": "Foundational CSPM gives recommendations and secure score, not attack paths."
+    },
+    {
+     "id": "B",
+     "t": "Defender CSPM",
+     "why": "Correct. Attack path analysis, cloud security explorer and sensitive-data awareness are Defender CSPM features."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Servers Plan 2",
+     "why": "Workload protection for machines; attack paths are a CSPM feature."
+    },
+    {
+     "id": "D",
+     "t": "Defender for Storage",
+     "why": "Threat detection for storage; doesn't build attack paths."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Separate CSPM (posture: Foundational vs Defender CSPM) from CWPP (workload protection plans such as Servers, Storage, Containers).",
+   "ref": [
+    "Identify and remediate attack paths",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-attack-path"
+   ]
+  },
+  {
+   "id": "D3-02",
+   "domain": 3,
+   "obj": "Exposure Management – attack paths",
+   "type": "single",
+   "stem": "Exposure Management shows 340 attack paths. The team can fix only a few items this sprint and wants the largest risk reduction. What should they prioritize?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Assets with the most vulnerabilities",
+     "why": "Vulnerability count alone ignores whether the asset sits on paths to critical assets."
+    },
+    {
+     "id": "B",
+     "t": "Choke points — assets that many attack paths pass through",
+     "why": "Correct. Remediating a choke point breaks many paths at once."
+    },
+    {
+     "id": "C",
+     "t": "The newest attack paths",
+     "why": "Recency doesn't indicate impact."
+    },
+    {
+     "id": "D",
+     "t": "Entry points with the lowest exposure score",
+     "why": "Inverts the priority."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Attack path dashboards highlight top choke points, scenarios, targets and entry points. Choke points give the best return on effort.",
+   "ref": [
+    "Overview of attack paths",
+    "https://learn.microsoft.com/en-us/security-exposure-management/work-attack-paths-overview"
+   ]
+  },
+  {
+   "id": "D3-03",
+   "domain": 3,
+   "obj": "Exposure Management – critical assets",
+   "type": "single",
+   "stem": "Domain controllers and ADFS servers are automatically identified as critical, but your SWIFT messaging servers and core banking database servers are not. Attack paths to them aren't prioritized. What should you do?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Create a custom critical asset classification that identifies those servers",
+     "why": "Correct. Custom classifications feed criticality into inventory, advanced hunting and attack paths."
+    },
+    {
+     "id": "B",
+     "t": "Tag the servers in Azure with 'critical=true'",
+     "why": "An Azure tag alone isn't a criticality classification in Exposure Management."
+    },
+    {
+     "id": "C",
+     "t": "Raise the alert severity for those devices in Defender XDR",
+     "why": "Changes alert handling, not posture prioritization."
+    },
+    {
+     "id": "D",
+     "t": "Move the servers into a separate Defender for Endpoint device group",
+     "why": "Device groups scope RBAC and automation, not attack path criticality."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Attack paths are only as good as your critical asset definitions — business-critical systems must be classified.",
+   "ref": [
+    "Overview of critical asset management",
+    "https://learn.microsoft.com/en-us/security-exposure-management/critical-asset-management"
+   ]
+  },
+  {
+   "id": "D3-04",
+   "domain": 3,
+   "obj": "Integrated posture management across hybrid and multicloud",
+   "type": "single",
+   "stem": "You suspect an on-premises AD path (a compromised workstation → cached admin credentials → Entra Connect server) leads to control of Azure subscriptions. Which capability models attack paths that start on-premises and continue into the cloud?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Defender for Cloud attack path analysis only",
+     "why": "Focuses on cloud resource paths."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Security Exposure Management hybrid attack paths",
+     "why": "Correct. Exposure Management discovers and visualizes hybrid paths from on-premises into the cloud."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Identity lateral movement paths only",
+     "why": "Shows on-premises AD lateral movement but not the continuation into cloud resources."
+    },
+    {
+     "id": "D",
+     "t": "Microsoft Secure Score",
+     "why": "Configuration score, no path modelling."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Exposure Management unifies signals from Defender XDR workloads and Defender for Cloud into one exposure graph.",
+   "ref": [
+    "What is Microsoft Security Exposure Management?",
+    "https://learn.microsoft.com/en-us/security-exposure-management/microsoft-security-exposure-management"
+   ]
+  },
+  {
+   "id": "D3-05",
+   "domain": 3,
+   "obj": "Defender EASM",
+   "type": "single",
+   "stem": "After several marketing campaigns, the bank suspects forgotten internet-facing websites and expired certificates on domains it owns but that IT doesn't know about. You need continuous outside-in discovery from known seeds such as domains and IP blocks. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Defender External Attack Surface Management",
+     "why": "Correct. EASM discovers internet-facing assets from seeds and maps exposures, including certificates and vulnerable components."
+    },
+    {
+     "id": "B",
+     "t": "Defender for Endpoint device discovery",
+     "why": "Finds unmanaged devices on internal networks, not internet-facing assets."
+    },
+    {
+     "id": "C",
+     "t": "Defender CSPM",
+     "why": "Covers connected cloud accounts, not unknown external assets."
+    },
+    {
+     "id": "D",
+     "t": "Azure Resource Graph",
+     "why": "Only sees resources in your Azure tenant."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "EASM answers 'what does the internet see of us?', including shadow IT outside your managed estates.",
+   "ref": [
+    "Defender EASM overview",
+    "https://learn.microsoft.com/en-us/azure/external-attack-surface-management/"
+   ]
+  },
+  {
+   "id": "D3-06",
+   "domain": 3,
+   "obj": "Integrating hybrid and multicloud with Azure Arc",
+   "type": "yesno",
+   "stem": "You enable Defender for Servers Plan 2 across Azure, AWS and GCP. For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Just-in-time VM access is available for AWS EC2 instances.",
+     "a": true,
+     "why": "JIT is supported for Azure and AWS."
+    },
+    {
+     "t": "Just-in-time VM access is available for GCP VM instances.",
+     "a": false,
+     "why": "JIT is listed for Azure and AWS only."
+    },
+    {
+     "t": "File integrity monitoring on AWS and GCP machines requires them to be onboarded with Azure Arc.",
+     "a": true,
+     "why": "FIM applies to AWS and GCP machines onboarded with Arc."
+    }
+   ],
+   "exp": "Feature availability differs per cloud — check the Defender for Servers feature matrix when designing multicloud protection.",
+   "ref": [
+    "Defender for Servers overview",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-servers-overview"
+   ]
+  },
+  {
+   "id": "D3-07",
+   "domain": 3,
+   "obj": "Select cloud workload protection solutions",
+   "type": "single",
+   "stem": "You have 2,000 Azure servers that need EDR and basic vulnerability assessment. 200 of them (cardholder data environment) also need file integrity monitoring and just-in-time access. The CDE servers are in a dedicated subscription. Cost must be minimized. What should you configure?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Plan 2 on all subscriptions",
+     "why": "Meets requirements but overspends on 1,800 servers."
+    },
+    {
+     "id": "B",
+     "t": "Plan 1 on all subscriptions and FIM from Defender for Endpoint",
+     "why": "FIM and JIT require Plan 2."
+    },
+    {
+     "id": "C",
+     "t": "Plan 2 on the CDE subscription and Plan 1 on the others",
+     "why": "Correct. Each subscription gets the plan its requirements need."
+    },
+    {
+     "id": "D",
+     "t": "Foundational CSPM everywhere and Plan 2 on the CDE subscription",
+     "why": "Leaves 1,800 servers without EDR."
+    }
+   ],
+   "answer": [
+    "C"
+   ],
+   "exp": "Plan 1 = Defender for Endpoint integration (EDR) and core vulnerability management. Plan 2 adds FIM, JIT, agentless scanning, premium vulnerability management and 500 MB free daily ingestion per server.",
+   "ref": [
+    "Select a Defender for Servers plan",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers-select-plan"
+   ]
+  },
+  {
+   "id": "D3-08",
+   "domain": 3,
+   "obj": "Evaluate posture with Secure Score",
+   "type": "yesno",
+   "stem": "For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Microsoft Secure Score measures posture across Microsoft 365 workloads such as identity, devices and apps.",
+     "a": true,
+     "why": "It's the posture score in the Defender portal for Microsoft 365 and related workloads."
+    },
+    {
+     "t": "The secure score in Defender for Cloud is calculated from recommendations based on the security standards assigned to your Azure, AWS and GCP environments.",
+     "a": true,
+     "why": "Defender for Cloud secure score reflects MCSB and other assigned standards."
+    },
+    {
+     "t": "Both scores are the same metric shown in two portals.",
+     "a": false,
+     "why": "They are separate scores with different scopes and calculation."
+    }
+   ],
+   "exp": "Know which score a scenario refers to: Microsoft Secure Score (productivity and identity) vs Defender for Cloud secure score (cloud resources).",
+   "ref": [
+    "Microsoft Secure Score",
+    "https://learn.microsoft.com/en-us/defender-xdr/microsoft-secure-score"
+   ]
+  },
+  {
+   "id": "D3-09",
+   "domain": 3,
+   "obj": "Evaluate Windows LAPS",
+   "type": "yesno",
+   "stem": "You are evaluating Windows LAPS. For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Windows LAPS can back up the DSRM password of domain controllers to Microsoft Entra ID.",
+     "a": false,
+     "why": "DSRM password backup is supported only to AD DS."
+    },
+    {
+     "t": "Encrypting LAPS passwords stored in AD DS requires a domain functional level of Windows Server 2016 or later.",
+     "a": true,
+     "why": "Password encryption requires 2016 DFL."
+    },
+    {
+     "t": "Microsoft Entra joined devices can back up their local administrator password to Microsoft Entra ID.",
+     "a": true,
+     "why": "Windows LAPS supports Entra ID backup for Entra joined and hybrid joined devices."
+    }
+   ],
+   "exp": "Windows LAPS replaces legacy LAPS and adds Entra backup, encryption, password history and DSRM support.",
+   "ref": [
+    "Windows LAPS overview",
+    "https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview"
+   ]
+  },
+  {
+   "id": "D3-10",
+   "domain": 3,
+   "obj": "Security requirements for mobile devices",
+   "type": "single",
+   "stem": "Employees use personal iOS and Android phones for Outlook and Teams. Privacy rules forbid device enrollment. Corporate data must not be copied to personal apps, and access must be blocked if the app isn't protected. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Intune device compliance policies and require a compliant device",
+     "why": "Requires enrollment, which is forbidden."
+    },
+    {
+     "id": "B",
+     "t": "Intune app protection policies (MAM without enrollment) and a CA policy requiring an app protection policy",
+     "why": "Correct. Protects data at the app layer and gates access on the protected app."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Cloud Apps session policy",
+     "why": "Applies to browser sessions, not native mobile apps."
+    },
+    {
+     "id": "D",
+     "t": "Require hybrid Azure AD joined devices",
+     "why": "Not applicable to personal phones."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "BYOD with privacy constraints = protect the app, not the device.",
+   "ref": [
+    "App protection policies overview",
+    "https://learn.microsoft.com/en-us/intune/intune-service/apps/app-protection-policy"
+   ]
+  },
+  {
+   "id": "D3-11",
+   "domain": 3,
+   "obj": "Security baselines for server endpoints",
+   "type": "single",
+   "stem": "You must continuously assess Windows and Linux servers in Azure and on-premises against OS security baselines and see deviations in Defender for Cloud. Which design meets this requirement?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Onboard on-premises servers with Azure Arc and enable Defender for Servers Plan 2 for OS configuration assessment (machine configuration)",
+     "why": "Correct. Plan 2 includes OS configuration assessment through Azure Machine Configuration for Azure and Arc-enabled servers."
+    },
+    {
+     "id": "B",
+     "t": "Use Group Policy security baselines only",
+     "why": "Windows domain-joined only, and no assessment in Defender for Cloud."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Servers Plan 1",
+     "why": "Plan 1 doesn't include OS configuration assessment."
+    },
+    {
+     "id": "D",
+     "t": "Intune security baselines",
+     "why": "Targets managed clients and devices, not server fleets including Linux."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Baseline assessment for servers runs through machine configuration; Arc extends it to non-Azure servers.",
+   "ref": [
+    "Defender for Servers overview",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-servers-overview"
+   ]
+  },
+  {
+   "id": "D3-12",
+   "domain": 3,
+   "obj": "Secure OT and ICS with Defender for IoT",
+   "type": "single",
+   "stem": "A manufacturing plant's OT network is air-gapped with no cloud connectivity. PLCs and HMIs can't run agents. You must get asset inventory and threat detection for the OT network. What should you deploy?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Defender for Endpoint on the PLCs",
+     "why": "PLCs can't run endpoint agents."
+    },
+    {
+     "id": "B",
+     "t": "Locally managed Defender for IoT OT network sensors connected to a SPAN port or TAP",
+     "why": "Correct. Passive, agentless monitoring that works without cloud connectivity."
+    },
+    {
+     "id": "C",
+     "t": "Cloud-connected Defender for IoT sensors",
+     "why": "Requires connectivity to Azure, which isn't available."
+    },
+    {
+     "id": "D",
+     "t": "Azure Arc on the HMIs",
+     "why": "Arc needs outbound connectivity and doesn't analyse OT protocols."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Defender for IoT OT sensors use passive deep packet inspection of industrial protocols; alerts map to MITRE ATT&CK for ICS.",
+   "ref": [
+    "Defender for IoT overview",
+    "https://learn.microsoft.com/en-us/azure/defender-for-iot/organizations/overview"
+   ]
+  },
+  {
+   "id": "D3-13",
+   "domain": 3,
+   "obj": "Security requirements for client endpoints",
+   "type": "single",
+   "stem": "You suspect unmanaged laptops and IoT devices connect to the corporate network. You must find them without deploying new network appliances, using devices that are already onboarded. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Defender for Endpoint device discovery",
+     "why": "Correct. Onboarded devices actively and passively discover unmanaged devices on their networks."
+    },
+    {
+     "id": "B",
+     "t": "Defender EASM",
+     "why": "Outside-in internet discovery, not internal LAN devices."
+    },
+    {
+     "id": "C",
+     "t": "Intune enrollment restrictions",
+     "why": "Controls who can enroll; doesn't discover unmanaged devices."
+    },
+    {
+     "id": "D",
+     "t": "Defender for IoT OT sensors",
+     "why": "Requires deploying sensors on SPAN ports — new appliances."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Device discovery feeds inventory and Exposure Management, enabling onboarding campaigns for unmanaged endpoints.",
+   "ref": [
+    "Device discovery overview",
+    "https://learn.microsoft.com/en-us/defender-endpoint/device-discovery"
+   ]
+  },
+  {
+   "id": "D3-14",
+   "domain": 3,
+   "obj": "Security requirements for client endpoints",
+   "type": "single",
+   "stem": "A subsidiary must keep a third-party antivirus as the primary AV for contractual reasons, so Microsoft Defender Antivirus runs in passive mode. You want Defender for Endpoint to still remediate malicious artifacts detected post-breach by EDR. What should you enable?",
+   "options": [
+    {
+     "id": "A",
+     "t": "EDR in block mode",
+     "why": "Correct. EDR in block mode lets Defender remediate artifacts detected by EDR even when Defender AV is passive."
+    },
+    {
+     "id": "B",
+     "t": "Tamper protection only",
+     "why": "Protects security settings; doesn't remediate."
+    },
+    {
+     "id": "C",
+     "t": "ASR rules in audit mode",
+     "why": "Audit mode only logs."
+    },
+    {
+     "id": "D",
+     "t": "Network protection in audit mode",
+     "why": "Only logs network events."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "EDR in block mode is designed for exactly this case: non-Microsoft primary AV with Defender for Endpoint EDR.",
+   "ref": [
+    "Endpoint detection and response in block mode",
+    "https://learn.microsoft.com/en-us/defender-endpoint/edr-in-block-mode"
+   ]
+  },
+  {
+   "id": "D3-15",
+   "domain": 3,
+   "obj": "Security requirements for servers – multi-platform",
+   "type": "single",
+   "stem": "On-premises RHEL and Windows Server machines need EDR and vulnerability assessment, managed and reported centrally in Defender for Cloud alongside Azure VMs. There's no requirement for FIM or JIT. What's the most cost-effective design?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Onboard with Azure Arc and enable Defender for Servers Plan 1",
+     "why": "Correct. Plan 1 provides Defender for Endpoint EDR and core vulnerability management, reported in Defender for Cloud."
+    },
+    {
+     "id": "B",
+     "t": "Onboard with Azure Arc and enable Defender for Servers Plan 2",
+     "why": "Works but costs more than needed."
+    },
+    {
+     "id": "C",
+     "t": "Install Defender for Endpoint standalone without Arc",
+     "why": "Gets EDR, but servers aren't represented in Defender for Cloud posture."
+    },
+    {
+     "id": "D",
+     "t": "Install the Log Analytics agent",
+     "why": "Retired for Defender for Servers."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Always check whether a requirement truly needs Plan 2 features; Plan 1 is the cost-effective choice for EDR alone.",
+   "ref": [
+    "Select a Defender for Servers plan",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers-select-plan"
+   ]
+  },
+  {
+   "id": "D3-16",
+   "domain": 3,
+   "obj": "Security requirements for container orchestration",
+   "type": "multi",
+   "pick": 2,
+   "stem": "For AKS clusters you must (1) block deployment of privileged containers and containers from untrusted registries, and (2) detect runtime threats such as crypto-mining inside pods. Which TWO components should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Azure Policy for Kubernetes (Gatekeeper) with deny-effect policies",
+     "why": "Correct. Admission control blocks non-compliant pod specs."
+    },
+    {
+     "id": "B",
+     "t": "Defender for Containers with the Defender sensor",
+     "why": "Correct. Provides runtime threat detection in addition to vulnerability assessment."
+    },
+    {
+     "id": "C",
+     "t": "Network security groups on the AKS subnet",
+     "why": "Network filtering doesn't evaluate pod specs or runtime behaviour."
+    },
+    {
+     "id": "D",
+     "t": "Defender for Servers Plan 2 on the node pools",
+     "why": "Doesn't provide Kubernetes-aware runtime detection or admission control."
+    }
+   ],
+   "answer": [
+    "A",
+    "B"
+   ],
+   "exp": "Preventive (admission control) plus detective (runtime protection) is the standard container security pairing.",
+   "ref": [
+    "Overview of Defender for Containers",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction"
+   ]
+  },
+  {
+   "id": "D3-17",
+   "domain": 3,
+   "obj": "Security requirements for containers",
+   "type": "single",
+   "stem": "Pods in AKS must read secrets from Azure Key Vault. Developers currently store a service principal secret in a Kubernetes secret. You must remove stored credentials. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Entra Workload ID, federating a Kubernetes service account with a managed identity",
+     "why": "Correct. Pods get Entra tokens through OIDC federation — no stored secret."
+    },
+    {
+     "id": "B",
+     "t": "Encrypt Kubernetes secrets with KMS etcd encryption",
+     "why": "Protects the secret at rest but still stores a credential."
+    },
+    {
+     "id": "C",
+     "t": "Rotate the service principal secret every 30 days",
+     "why": "Still a stored credential."
+    },
+    {
+     "id": "D",
+     "t": "Mount the secret from an Azure Files share",
+     "why": "Moves the credential; doesn't remove it."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Workload identity federation is the pattern for Kubernetes, GitHub Actions and other OIDC-capable platforms.",
+   "ref": [
+    "Use Microsoft Entra Workload ID with AKS",
+    "https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview"
+   ]
+  },
+  {
+   "id": "D3-18",
+   "domain": 3,
+   "obj": "Security requirements for container orchestration",
+   "type": "single",
+   "stem": "Regulators require that the AKS API server is not reachable from the internet at all, not even from allow-listed IPs. Administrators connect from the corporate network over ExpressRoute. What should you specify?",
+   "options": [
+    {
+     "id": "A",
+     "t": "API server authorized IP ranges",
+     "why": "The endpoint is still public, just filtered."
+    },
+    {
+     "id": "B",
+     "t": "A private AKS cluster",
+     "why": "Correct. The API server gets a private IP only; no public endpoint."
+    },
+    {
+     "id": "C",
+     "t": "Azure Firewall in front of the API server",
+     "why": "The API server endpoint is still public."
+    },
+    {
+     "id": "D",
+     "t": "Kubernetes RBAC with Entra integration",
+     "why": "Authorization, not network exposure."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Note the precise wording: 'not reachable from the internet' = private cluster; 'only from known IPs' = authorized IP ranges.",
+   "ref": [
+    "Create a private AKS cluster",
+    "https://learn.microsoft.com/en-us/azure/aks/private-clusters"
+   ]
+  },
+  {
+   "id": "D3-19",
+   "domain": 3,
+   "obj": "Security requirements for web workloads",
+   "type": "single",
+   "stem": "An App Service web app sits behind Azure Front Door. Attackers bypass the WAF by calling the app's azurewebsites.net hostname directly. Another company also uses Front Door. How do you ensure only YOUR Front Door instance can reach the app, without Private Link?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Access restriction allowing the AzureFrontDoor.Backend service tag, plus a check of the X-Azure-FDID header for your profile ID",
+     "why": "Correct. The service tag limits traffic to Front Door; the header pins it to your instance."
+    },
+    {
+     "id": "B",
+     "t": "Access restriction with the AzureFrontDoor.Backend service tag only",
+     "why": "Any Front Door customer could still reach your origin."
+    },
+    {
+     "id": "C",
+     "t": "Enable HTTPS only",
+     "why": "Encryption, not origin restriction."
+    },
+    {
+     "id": "D",
+     "t": "Disable the default hostname's TLS certificate",
+     "why": "Not a supported control and doesn't block traffic."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "With Front Door Premium, Private Link to the origin is even stronger; without it, use service tag plus header filtering.",
+   "ref": [
+    "App Service access restrictions",
+    "https://learn.microsoft.com/en-us/azure/app-service/app-service-ip-restrictions"
+   ]
+  },
+  {
+   "id": "D3-20",
+   "domain": 3,
+   "obj": "Security requirements for IoT workloads",
+   "type": "single",
+   "stem": "10,000 sensors will connect to Azure IoT Hub. Requirements: each device has a unique identity, no shared symmetric keys, zero-touch provisioning at the factory, and the ability to revoke a compromised device. What should you specify?",
+   "options": [
+    {
+     "id": "A",
+     "t": "X.509 certificate authentication with Device Provisioning Service enrollment groups",
+     "why": "Correct. Per-device certificates chained to your CA, provisioned at scale, revocable per device."
+    },
+    {
+     "id": "B",
+     "t": "One shared access policy key embedded in firmware",
+     "why": "A shared key violates every requirement."
+    },
+    {
+     "id": "C",
+     "t": "Symmetric keys derived per device from a group key",
+     "why": "Unique per device but still symmetric — fails 'no shared symmetric keys', since the group key is shared."
+    },
+    {
+     "id": "D",
+     "t": "Entra ID user accounts per device",
+     "why": "Not the IoT Hub device authentication model."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Combine with private endpoints for IoT Hub and Defender for IoT for monitoring.",
+   "ref": [
+    "IoT Hub Device Provisioning Service",
+    "https://learn.microsoft.com/en-us/azure/iot-dps/about-iot-dps"
+   ]
+  },
+  {
+   "id": "D3-21",
+   "domain": 3,
+   "obj": "Azure AI services security",
+   "type": "multi",
+   "pick": 2,
+   "stem": "An Azure OpenAI resource is called by an internal app. Security requires that no API keys are usable and that the endpoint is not reachable from the internet. Which TWO configurations should you specify?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Disable local (key-based) authentication and use Entra ID with a managed identity",
+     "why": "Correct. With local auth disabled, keys can't be used."
+    },
+    {
+     "id": "B",
+     "t": "Private endpoint with public network access disabled",
+     "why": "Correct. Removes internet reachability."
+    },
+    {
+     "id": "C",
+     "t": "Rotate keys monthly through Key Vault",
+     "why": "Keys remain usable."
+    },
+    {
+     "id": "D",
+     "t": "Enable content filters",
+     "why": "Content safety, not access control."
+    }
+   ],
+   "answer": [
+    "A",
+    "B"
+   ],
+   "exp": "Same pattern for Storage, Cosmos DB, Service Bus and AI services: disable local auth, use Entra ID, and use private networking.",
+   "ref": [
+    "Configure Azure AI services virtual networks",
+    "https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-virtual-networks"
+   ]
+  },
+  {
+   "id": "D3-22",
+   "domain": 3,
+   "obj": "Security baselines for SaaS",
+   "type": "single",
+   "stem": "You need continuous assessment of the security configuration of Salesforce and ServiceNow tenants (e.g., MFA settings, sharing settings) against best practices, alongside Microsoft 365. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "SaaS security posture management (SSPM) in Defender for Cloud Apps",
+     "why": "Correct. SSPM connects to supported SaaS apps and surfaces configuration recommendations in Secure Score."
+    },
+    {
+     "id": "B",
+     "t": "Defender CSPM",
+     "why": "IaaS/PaaS posture in Azure, AWS and GCP, not SaaS app configuration."
+    },
+    {
+     "id": "C",
+     "t": "Entra ID access reviews",
+     "why": "Reviews access, not app configuration."
+    },
+    {
+     "id": "D",
+     "t": "Conditional Access app control",
+     "why": "Session control, not configuration assessment."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "SaaS baselines live in Defender for Cloud Apps; IaaS/PaaS baselines live in Defender for Cloud.",
+   "ref": [
+    "SaaS security posture management",
+    "https://learn.microsoft.com/en-us/defender-cloud-apps/security-saas"
+   ]
+  },
+  {
+   "id": "D3-23",
+   "domain": 3,
+   "obj": "Entra Internet Access for Microsoft services",
+   "type": "single",
+   "stem": "Employees could sign in to personal or other organizations' Microsoft 365 tenants from corporate devices and upload data — on any browser, including on remote networks. You must block this without routing all traffic through on-premises proxies. What should you implement?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Tenant restrictions v2 enforced with Global Secure Access universal tenant restrictions",
+     "why": "Correct. GSA tags traffic with the TRv2 policy, regardless of OS, browser or network."
+    },
+    {
+     "id": "B",
+     "t": "Cross-tenant access settings inbound block",
+     "why": "Inbound settings control external users accessing YOUR tenant, not your users going out."
+    },
+    {
+     "id": "C",
+     "t": "Endpoint DLP blocking uploads to all SharePoint sites",
+     "why": "Would also break your own tenant and doesn't distinguish tenants."
+    },
+    {
+     "id": "D",
+     "t": "Tenant restrictions v1 via on-premises proxy header injection",
+     "why": "Explicitly ruled out (proxy routing) and doesn't cover remote networks."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Universal tenant restrictions enforce at the authentication plane and (with the Microsoft traffic profile) the data plane, preventing token-based exfiltration.",
+   "ref": [
+    "Universal tenant restrictions",
+    "https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-universal-tenant-restrictions"
+   ]
+  },
+  {
+   "id": "D3-24",
+   "domain": 3,
+   "obj": "Entra Private Access",
+   "type": "single",
+   "stem": "Engineers use a legacy VPN to reach on-premises file shares and RDP hosts. You must replace it so that each private app can require phishing-resistant MFA and a compliant device, without exposing apps to the internet. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Entra Private Access with per-app access (enterprise applications) and Conditional Access",
+     "why": "Correct. ZTNA with connectors; CA applies per app, and no inbound ports are opened."
+    },
+    {
+     "id": "B",
+     "t": "Azure VPN Gateway point-to-site with Entra authentication",
+     "why": "Still network-level access to everything once connected."
+    },
+    {
+     "id": "C",
+     "t": "Entra application proxy publishing RDP and SMB",
+     "why": "Application proxy is for web apps; Private Access handles arbitrary TCP/UDP."
+    },
+    {
+     "id": "D",
+     "t": "Azure Bastion",
+     "why": "Covers RDP/SSH to Azure VMs, not on-premises file shares."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Private Access is the SSE component for private apps; Internet Access covers the internet and Microsoft traffic.",
+   "ref": [
+    "What is Microsoft Entra Private Access?",
+    "https://learn.microsoft.com/en-us/entra/global-secure-access/concept-private-access"
+   ]
+  },
+  {
+   "id": "D3-25",
+   "domain": 3,
+   "obj": "Entra Internet Access as a secure web gateway",
+   "type": "single",
+   "stem": "Remote users must have web content filtering (block gambling and malware categories) with policies tied to user identity and Conditional Access, without hairpinning through the datacenter. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Entra Internet Access with web content filtering policies linked through security profiles and CA",
+     "why": "Correct. An identity-aware SWG delivered from Microsoft's edge."
+    },
+    {
+     "id": "B",
+     "t": "Azure Firewall Premium web categories",
+     "why": "Filters egress from Azure VNets, not remote users."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Cloud Apps session policy",
+     "why": "Controls sessions to sanctioned cloud apps, not general web categories."
+    },
+    {
+     "id": "D",
+     "t": "Proxy auto-config pointing to the on-premises proxy",
+     "why": "Hairpins traffic, which is ruled out."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Universal Conditional Access applies to the Internet Access and Microsoft traffic tunnels.",
+   "ref": [
+    "Universal Conditional Access through Global Secure Access",
+    "https://learn.microsoft.com/en-us/entra/global-secure-access/concept-universal-conditional-access"
+   ]
+  },
+  {
+   "id": "D3-26",
+   "domain": 3,
+   "obj": "Evaluate network designs",
+   "type": "single",
+   "stem": "In a hub-and-spoke design, outbound HTTPS from Azure workloads must be decrypted and inspected with signature-based intrusion detection and prevention, and spoke-to-spoke traffic must be inspected too. What should you place in the hub?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Azure Firewall Standard",
+     "why": "No TLS inspection or IDPS."
+    },
+    {
+     "id": "B",
+     "t": "Azure Firewall Premium with TLS inspection and IDPS, with UDRs from spokes to the firewall",
+     "why": "Correct. Premium adds TLS inspection and IDPS; UDRs force east-west and outbound through it."
+    },
+    {
+     "id": "C",
+     "t": "Network security groups with application security groups",
+     "why": "Layer 4 filtering only."
+    },
+    {
+     "id": "D",
+     "t": "Application Gateway WAF",
+     "why": "Inbound HTTP protection, not outbound or east-west inspection."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Match the requirement to the SKU: TLS inspection, IDPS and URL filtering → Firewall Premium; inbound web → WAF.",
+   "ref": [
+    "Azure Firewall Premium features",
+    "https://learn.microsoft.com/en-us/azure/firewall/premium-features"
+   ]
+  },
+  {
+   "id": "D3-27",
+   "domain": 3,
+   "obj": "Evaluate network designs",
+   "type": "single",
+   "stem": "VMs must access a specific storage account over the Azure backbone, and a compromised VM must not be able to exfiltrate data to an attacker-owned storage account in another tenant. NSGs allow the Storage service tag today. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Service endpoints for Microsoft.Storage",
+     "why": "Without service endpoint policies, they allow any storage account in the region, including attacker-owned ones."
+    },
+    {
+     "id": "B",
+     "t": "A private endpoint for the specific storage account, and remove the broad Storage service tag rule",
+     "why": "Correct. A private endpoint maps to one resource; tightening egress closes the path to other accounts."
+    },
+    {
+     "id": "C",
+     "t": "Storage account firewall allowing the VNet",
+     "why": "Protects YOUR account; doesn't stop VMs writing to another account."
+    },
+    {
+     "id": "D",
+     "t": "Microsoft Defender for Storage",
+     "why": "Detection, not prevention of the exfiltration path."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "Exfiltration questions hinge on whether the control limits destinations (private endpoint, egress rules) or only protects the source resource.",
+   "ref": [
+    "What is a private endpoint?",
+    "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+   ]
+  },
+  {
+   "id": "D3-28",
+   "domain": 3,
+   "obj": "Evaluate SSE solutions",
+   "type": "yesno",
+   "stem": "For each statement about Global Secure Access, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Universal Conditional Access applies to the Internet Access and Microsoft traffic tunnels.",
+     "a": true,
+     "why": "Per Microsoft documentation, those are the two tunnels it covers."
+    },
+    {
+     "t": "Universal tenant restrictions data plane protection requires the Microsoft traffic profile.",
+     "a": true,
+     "why": "The data plane (Microsoft Graph) needs the Microsoft traffic profile enabled."
+    },
+    {
+     "t": "Universal tenant restrictions require all user traffic to pass through customer-managed network proxies.",
+     "a": false,
+     "why": "They remove the need to route traffic through customer-managed proxies."
+    }
+   ],
+   "exp": "GSA has three tunnels: Microsoft traffic, Internet Access and Private Access.",
+   "ref": [
+    "Universal tenant restrictions",
+    "https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-universal-tenant-restrictions"
+   ]
+  },
+  {
+   "id": "D4-01",
+   "domain": 4,
+   "obj": "Defender for Office 365",
+   "type": "single",
+   "stem": "Executives and their assistants are targeted by business email compromise. You want stricter email protection for them and the ability to filter alerts and reports by this group, with minimal custom policy design. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Tag them as priority accounts and apply the Strict preset security policy",
+     "why": "Correct. Priority account protection adds visibility and differentiated protection; Strict preset gives Microsoft-maintained stricter settings."
+    },
+    {
+     "id": "B",
+     "t": "A mail flow rule that adds a disclaimer to their messages",
+     "why": "Doesn't add protection."
+    },
+    {
+     "id": "C",
+     "t": "Custom anti-phishing policy with all thresholds at maximum for everyone",
+     "why": "Increases false positives company-wide, and gives no targeted visibility."
+    },
+    {
+     "id": "D",
+     "t": "A Conditional Access policy for executives",
+     "why": "Protects sign-ins, not inbound email threats."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Preset security policies (Standard and Strict) reduce configuration drift; priority accounts focus SOC attention.",
+   "ref": [
+    "Priority account protection",
+    "https://learn.microsoft.com/en-us/defender-office-365/priority-accounts-security-recommendations"
+   ]
+  },
+  {
+   "id": "D4-02",
+   "domain": 4,
+   "obj": "Defender for Cloud Apps",
+   "type": "single",
+   "stem": "Users may access SharePoint and a third-party SaaS app from unmanaged browsers, but must not be able to download files labelled 'Confidential' on those devices. Managed devices have no restriction. What should you implement?",
+   "options": [
+    {
+     "id": "A",
+     "t": "A CA policy with 'Use Conditional Access App Control' for unmanaged devices, and a Defender for Cloud Apps session policy blocking download of labelled files",
+     "why": "Correct. Session control inspects and blocks the download in real time; it works for supported third-party apps too."
+    },
+    {
+     "id": "B",
+     "t": "A CA policy blocking all unmanaged devices",
+     "why": "Too restrictive — access is allowed."
+    },
+    {
+     "id": "C",
+     "t": "Purview DLP for SharePoint only",
+     "why": "Doesn't cover the third-party SaaS app or make device-aware download decisions."
+    },
+    {
+     "id": "D",
+     "t": "Intune app protection policies",
+     "why": "Applies to managed mobile apps, not browser sessions on unmanaged PCs."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Device-aware, in-session controls for browsers are the job of Conditional Access App Control.",
+   "ref": [
+    "Conditional Access app control",
+    "https://learn.microsoft.com/en-us/defender-cloud-apps/proxy-intro-aad"
+   ]
+  },
+  {
+   "id": "D4-03",
+   "domain": 4,
+   "obj": "Device management with Intune",
+   "type": "single",
+   "stem": "Corporate Windows devices must be blocked from Microsoft 365 if Defender for Endpoint rates the device's machine risk above Medium, for example during an active compromise. What should you configure?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Connect Defender for Endpoint to Intune, set 'Require the device to be at or under the machine risk score: Medium' in a compliance policy, and require a compliant device in CA",
+     "why": "Correct. MDE risk feeds Intune compliance, which CA enforces."
+    },
+    {
+     "id": "B",
+     "t": "Entra ID Protection sign-in risk policy",
+     "why": "Sign-in risk is about the authentication, not device compromise."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Endpoint device group with automated remediation",
+     "why": "Remediates the device, but doesn't block access to Microsoft 365."
+    },
+    {
+     "id": "D",
+     "t": "Intune security baseline",
+     "why": "Configures settings; doesn't evaluate live risk."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "This chain (MDE risk → Intune compliance → CA) is a common SC-100 Zero Trust device pattern.",
+   "ref": [
+    "Configure Defender for Endpoint in Intune",
+    "https://learn.microsoft.com/en-us/intune/intune-service/protect/advanced-threat-protection-configure"
+   ]
+  },
+  {
+   "id": "D4-04",
+   "domain": 4,
+   "obj": "Data security and compliance controls for Microsoft 365 Copilot",
+   "type": "single",
+   "stem": "Before rolling out Microsoft 365 Copilot, you find that HR and M&A SharePoint sites are overshared with large groups. Cleaning up permissions will take months. Users who legitimately have access must keep it, but Copilot and org-wide search must not surface those sites' content in the meantime. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Restricted Content Discovery on those sites",
+     "why": "Correct. It prevents content from appearing in Copilot and org-wide search without changing permissions."
+    },
+    {
+     "id": "B",
+     "t": "Restricted Access Control on those sites",
+     "why": "Restricts who can access the site — changes access, which isn't wanted."
+    },
+    {
+     "id": "C",
+     "t": "Restricted SharePoint Search",
+     "why": "A tenant-wide allow-list approach that's being retired; Microsoft advises planning around Restricted Content Discovery instead."
+    },
+    {
+     "id": "D",
+     "t": "Remove 'Everyone except external users' from the sites immediately",
+     "why": "Changes access now, and would break legitimate users who rely on that grant."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Pair Restricted Content Discovery with data access governance reports and site access reviews to fix the underlying permissions.",
+   "ref": [
+    "Restrict discovery of SharePoint sites and content",
+    "https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery"
+   ]
+  },
+  {
+   "id": "D4-05",
+   "domain": 4,
+   "obj": "Data security and compliance controls for Microsoft 365 Copilot",
+   "type": "yesno",
+   "stem": "For each statement about Microsoft 365 Copilot data controls, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Copilot only returns content the user already has permission to access.",
+     "a": true,
+     "why": "Copilot respects existing Microsoft 365 permissions — which is why oversharing matters."
+    },
+    {
+     "t": "Restricted Content Discovery removes users' access to the site's files.",
+     "a": false,
+     "why": "Permissions are unchanged; users with access can still open files."
+    },
+    {
+     "t": "For Copilot to summarize a document encrypted by a sensitivity label, the user needs usage rights that include EXTRACT as well as VIEW.",
+     "a": true,
+     "why": "Copilot needs the EXTRACT right to use content from encrypted items."
+    }
+   ],
+   "exp": "Copilot readiness = fix oversharing (SharePoint Advanced Management), classify and protect (sensitivity labels), and monitor (DSPM for AI, audit).",
+   "ref": [
+    "Microsoft Purview protections for Copilot",
+    "https://learn.microsoft.com/en-us/purview/ai-microsoft-purview"
+   ]
+  },
+  {
+   "id": "D4-06",
+   "domain": 4,
+   "obj": "Securing data in Microsoft 365 with Purview",
+   "type": "single",
+   "stem": "The CISO wants a single view of how users interact with Microsoft 365 Copilot and third-party generative AI sites — including sensitive information shared in prompts — with ready-made policies to start protecting it. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Purview Data Security Posture Management (DSPM) for AI",
+     "why": "Correct. Provides insights into AI interactions and sensitive data in prompts, with one-click policies."
+    },
+    {
+     "id": "B",
+     "t": "Defender for Cloud AI security posture management",
+     "why": "Covers AI workloads you build in Azure and AWS, not user interactions with Copilot or AI websites."
+    },
+    {
+     "id": "C",
+     "t": "Microsoft Entra ID Protection",
+     "why": "Identity risk, not data in AI prompts."
+    },
+    {
+     "id": "D",
+     "t": "Audit (Standard) search only",
+     "why": "Raw events without analytics or policies."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Purview DSPM for AI is the data-centric lens on AI usage; Defender CSPM is the infrastructure-centric lens on AI workloads.",
+   "ref": [
+    "Microsoft Purview protections for generative AI",
+    "https://learn.microsoft.com/en-us/purview/ai-microsoft-purview"
+   ]
+  },
+  {
+   "id": "D4-07",
+   "domain": 4,
+   "obj": "Threat modeling",
+   "type": "single",
+   "stem": "During STRIDE threat modelling of a payments API, the team identifies: 'A customer disputes having initiated a transfer and we can't prove otherwise.' Which threat category is this, and which mitigation fits best?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Spoofing — enforce mutual TLS",
+     "why": "Spoofing is impersonation; this is about proof of action."
+    },
+    {
+     "id": "B",
+     "t": "Repudiation — tamper-evident audit logging of authenticated actions",
+     "why": "Correct. Repudiation is denying an action; mitigate with secure, attributable, tamper-evident logs."
+    },
+    {
+     "id": "C",
+     "t": "Tampering — encrypt the database",
+     "why": "Tampering is unauthorized modification."
+    },
+    {
+     "id": "D",
+     "t": "Information disclosure — sensitivity labels",
+     "why": "Unrelated to proof of action."
+    }
+   ],
+   "answer": [
+    "B"
+   ],
+   "exp": "STRIDE: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege — each has a matching security property.",
+   "ref": [
+    "Microsoft Threat Modeling Tool threats",
+    "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+   ]
+  },
+  {
+   "id": "D4-08",
+   "domain": 4,
+   "obj": "Evaluate security posture of application portfolios",
+   "type": "single",
+   "stem": "You must find OAuth apps registered in or consented to your tenant that have highly privileged Microsoft Graph permissions they never use, and detect apps showing unusual data-access behaviour. What should you use?",
+   "options": [
+    {
+     "id": "A",
+     "t": "App governance in Defender for Cloud Apps",
+     "why": "Correct. App governance profiles OAuth apps, flags overprivileged and unused permissions, and detects anomalous behaviour."
+    },
+    {
+     "id": "B",
+     "t": "Entra ID access reviews of group memberships",
+     "why": "Reviews users' access, not app permissions and behaviour."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Cloud DevOps security",
+     "why": "Scans code and pipelines, not consented OAuth apps."
+    },
+    {
+     "id": "D",
+     "t": "Entra ID Protection risky workload identities",
+     "why": "Detects compromise signals for service principals, but doesn't analyse unused permissions."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Combine app governance with admin consent workflows and least-privilege permissions for app registrations.",
+   "ref": [
+    "App governance in Defender for Cloud Apps",
+    "https://learn.microsoft.com/en-us/defender-cloud-apps/app-governance-manage-app-governance"
+   ]
+  },
+  {
+   "id": "D4-09",
+   "domain": 4,
+   "obj": "Workload identities for Azure resources",
+   "type": "single",
+   "stem": "GitHub Actions workflows deploy to Azure using a service principal client secret stored as a repository secret. You must eliminate the stored credential and limit deployments to the main branch. What should you configure?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Workload identity federation with a federated credential scoped to the repo and main branch",
+     "why": "Correct. GitHub's OIDC token is exchanged for an Entra token — no secret — and the subject claim pins the branch."
+    },
+    {
+     "id": "B",
+     "t": "A certificate credential stored in GitHub secrets",
+     "why": "Still a stored credential."
+    },
+    {
+     "id": "C",
+     "t": "A system-assigned managed identity for GitHub",
+     "why": "Managed identities exist on Azure resources; GitHub-hosted runners can't use them directly."
+    },
+    {
+     "id": "D",
+     "t": "Store the secret in Key Vault and fetch it in the workflow",
+     "why": "Still requires a credential to reach Key Vault."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Workload identity federation: trust an external IdP's tokens for a specific subject (repo, branch, environment).",
+   "ref": [
+    "Workload identity federation",
+    "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation"
+   ]
+  },
+  {
+   "id": "D4-10",
+   "domain": 4,
+   "obj": "Workload identities for Azure resources",
+   "type": "single",
+   "stem": "A .NET service runs on an on-premises Windows server and needs secrets from Azure Key Vault. Requirement: no credentials stored on the server. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Onboard the server to Azure Arc and use its system-assigned managed identity",
+     "why": "Correct. Arc-enabled servers get a managed identity that can authenticate to Key Vault."
+    },
+    {
+     "id": "B",
+     "t": "Service principal with a certificate in the machine store",
+     "why": "Stores a credential."
+    },
+    {
+     "id": "C",
+     "t": "Store the secrets in the Windows Credential Manager",
+     "why": "Moves the secrets; doesn't remove them."
+    },
+    {
+     "id": "D",
+     "t": "Azure AD application proxy",
+     "why": "Publishes web apps; unrelated to authenticating to Key Vault."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Arc extends Azure identity, policy and protection to non-Azure machines.",
+   "ref": [
+    "Authenticate against Azure resources with Arc-enabled servers",
+    "https://learn.microsoft.com/en-us/azure/azure-arc/servers/managed-identity-authentication"
+   ]
+  },
+  {
+   "id": "D4-11",
+   "domain": 4,
+   "obj": "API management and security",
+   "type": "multi",
+   "pick": 2,
+   "stem": "APIs published through Azure API Management must accept only Entra-issued tokens with the right audience and scope, and the SOC needs detection of API-specific attacks such as suspicious parameter enumeration. Which TWO should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "The validate-jwt (or validate-azure-ad-token) policy in API Management",
+     "why": "Correct. Validates issuer, audience and claims at the gateway."
+    },
+    {
+     "id": "B",
+     "t": "Microsoft Defender for APIs",
+     "why": "Correct. API-specific posture and threat detection for APIs in API Management."
+    },
+    {
+     "id": "C",
+     "t": "Subscription keys only",
+     "why": "Keys identify the caller's subscription, not the user or app identity."
+    },
+    {
+     "id": "D",
+     "t": "Defender for App Service",
+     "why": "Protects App Service hosts, not API-level attack patterns at the APIM layer."
+    }
+   ],
+   "answer": [
+    "A",
+    "B"
+   ],
+   "exp": "Layer API security: authentication and authorization at the gateway, WAF in front, Defender for APIs for detection.",
+   "ref": [
+    "About Defender for APIs",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-apis-introduction"
+   ]
+  },
+  {
+   "id": "D4-12",
+   "domain": 4,
+   "obj": "Secure applications with Azure WAF",
+   "type": "single",
+   "stem": "A customer portal runs in two Azure regions for resilience. Requirements: global load balancing, WAF at the edge, and origins with no public endpoints. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Azure Front Door Premium with WAF and Private Link to the origins",
+     "why": "Correct. Premium tier supports Private Link origins, so the backends stay private."
+    },
+    {
+     "id": "B",
+     "t": "Application Gateway WAF v2 in each region with Traffic Manager",
+     "why": "Regional WAF; no edge protection, and the gateways need public IPs."
+    },
+    {
+     "id": "C",
+     "t": "Azure Front Door Standard with WAF",
+     "why": "Standard doesn't support Private Link origins."
+    },
+    {
+     "id": "D",
+     "t": "Azure Firewall Premium in each region",
+     "why": "Not a global HTTP load balancer or WAF."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Global plus private origins → Front Door Premium. Regional only → Application Gateway WAF.",
+   "ref": [
+    "Azure Web Application Firewall",
+    "https://learn.microsoft.com/en-us/azure/web-application-firewall/"
+   ]
+  },
+  {
+   "id": "D4-13",
+   "domain": 4,
+   "obj": "Secure applications with Azure WAF",
+   "type": "single",
+   "stem": "After enabling the WAF managed rule set in Prevention mode, a legitimate application header containing base64 data triggers a SQL injection rule. You must fix the false positive while keeping maximum protection. What should you do?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Switch the WAF to Detection mode",
+     "why": "Removes all blocking."
+    },
+    {
+     "id": "B",
+     "t": "Disable the SQL injection rule group",
+     "why": "Removes SQLi protection everywhere."
+    },
+    {
+     "id": "C",
+     "t": "Create an exclusion for that specific request header on the triggering rule",
+     "why": "Correct. The narrowest change — the rule still evaluates all other inputs."
+    },
+    {
+     "id": "D",
+     "t": "Add the client IP ranges to an allow rule",
+     "why": "Bypasses all inspection for those IPs."
+    }
+   ],
+   "answer": [
+    "C"
+   ],
+   "exp": "WAF tuning hierarchy: per-rule exclusions on specific attributes before disabling rules or changing mode.",
+   "ref": [
+    "WAF exclusion lists",
+    "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-waf-configuration"
+   ]
+  },
+  {
+   "id": "D4-14",
+   "domain": 4,
+   "obj": "Full lifecycle application security",
+   "type": "order",
+   "stem": "Arrange these DevSecOps controls in the order a change would encounter them, from developer workstation to production.",
+   "items": [
+    {
+     "id": "a",
+     "t": "Secret scanning with push protection on commit/push"
+    },
+    {
+     "id": "b",
+     "t": "Pull request checks: SAST and dependency review"
+    },
+    {
+     "id": "c",
+     "t": "Build: container image vulnerability scan"
+    },
+    {
+     "id": "d",
+     "t": "Deployment gate: policy compliance checks before release"
+    },
+    {
+     "id": "e",
+     "t": "Runtime: workload protection and threat detection"
+    }
+   ],
+   "answer": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "exp": "Shift left wherever possible, but keep runtime protection: no pre-deployment control catches everything.",
+   "ref": [
+    "DevSecOps controls",
+    "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/secure/devsecops-controls"
+   ]
+  },
+  {
+   "id": "D4-15",
+   "domain": 4,
+   "obj": "Data discovery and classification",
+   "type": "single",
+   "stem": "You need a unified catalog and automated classification of sensitive data across Azure SQL Database, on-premises SQL Server and Amazon S3, so data owners can see where regulated data lives. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Microsoft Purview Data Map scanning with classification",
+     "why": "Correct. Scans multicloud and on-premises sources and applies classifications."
+    },
+    {
+     "id": "B",
+     "t": "SQL Data Discovery & Classification only",
+     "why": "SQL only; doesn't cover S3 or give a unified catalog."
+    },
+    {
+     "id": "C",
+     "t": "Defender for Storage sensitive data threat detection",
+     "why": "Covers Azure Storage only, for threat prioritization."
+    },
+    {
+     "id": "D",
+     "t": "Sensitivity labels in Microsoft 365",
+     "why": "Applies to Microsoft 365 content; doesn't scan databases or S3."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Discovery and classification first; protection (encryption, DLP, access) follows from knowing where the data is.",
+   "ref": [
+    "Microsoft Purview Data Map",
+    "https://learn.microsoft.com/en-us/purview/data-map"
+   ]
+  },
+  {
+   "id": "D4-16",
+   "domain": 4,
+   "obj": "Security for data in Azure SQL",
+   "type": "single",
+   "stem": "National ID numbers in Azure SQL Database must be unreadable by database administrators and cloud operators, while the application can still run equality and range queries on the column. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Transparent data encryption with customer-managed keys",
+     "why": "Protects data at rest; DBAs still see plaintext through queries."
+    },
+    {
+     "id": "B",
+     "t": "Dynamic data masking",
+     "why": "Obfuscates output for some users; privileged users can bypass it, and it isn't encryption."
+    },
+    {
+     "id": "C",
+     "t": "Always Encrypted with secure enclaves",
+     "why": "Correct. Keys stay client-side, so DBAs see ciphertext; enclaves enable rich computations such as range queries."
+    },
+    {
+     "id": "D",
+     "t": "Row-level security",
+     "why": "Filters rows, not column confidentiality from admins."
+    }
+   ],
+   "answer": [
+    "C"
+   ],
+   "exp": "Always Encrypted protects data in use from high-privilege users; enclaves remove the deterministic-encryption query limits.",
+   "ref": [
+    "Always Encrypted with secure enclaves",
+    "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-enclaves"
+   ]
+  },
+  {
+   "id": "D4-17",
+   "domain": 4,
+   "obj": "Encryption at rest – Key Vault",
+   "type": "single",
+   "stem": "A regulator requires customer-managed keys in a single-tenant HSM, where the bank alone controls the security domain and Microsoft can't access key material. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Azure Key Vault Standard",
+     "why": "Software-protected keys in a multi-tenant service."
+    },
+    {
+     "id": "B",
+     "t": "Azure Key Vault Premium with HSM-backed keys",
+     "why": "HSM-protected, but multi-tenant — no customer-controlled security domain."
+    },
+    {
+     "id": "C",
+     "t": "Azure Key Vault Managed HSM",
+     "why": "Correct. Single-tenant HSM pools with a customer-controlled security domain."
+    },
+    {
+     "id": "D",
+     "t": "Platform-managed keys",
+     "why": "Microsoft manages the keys."
+    }
+   ],
+   "answer": [
+    "C"
+   ],
+   "exp": "Escalation path: platform-managed keys → CMK in Key Vault → CMK in Managed HSM → Dedicated/Payment HSM for specialized needs.",
+   "ref": [
+    "What is Azure Key Vault Managed HSM?",
+    "https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/overview"
+   ]
+  },
+  {
+   "id": "D4-18",
+   "domain": 4,
+   "obj": "Encryption at rest – infrastructure encryption",
+   "type": "yesno",
+   "stem": "A policy requires two layers of encryption at rest for Azure Storage. For each statement, select Yes if it is true.",
+   "statements": [
+    {
+     "t": "Infrastructure encryption adds a second layer of encryption at the infrastructure level with a different key.",
+     "a": true,
+     "why": "Double encryption uses a separate layer and key."
+    },
+    {
+     "t": "Infrastructure encryption can be enabled on an existing storage account at any time.",
+     "a": false,
+     "why": "It must be enabled when the account is created."
+    },
+    {
+     "t": "Customer-managed keys can be used for the service-level encryption layer.",
+     "a": true,
+     "why": "Service-level encryption supports CMK."
+    }
+   ],
+   "exp": "Design decision at creation time: use Azure Policy to require infrastructure encryption on new accounts.",
+   "ref": [
+    "Enable infrastructure encryption for double encryption",
+    "https://learn.microsoft.com/en-us/azure/storage/common/infrastructure-encryption-enable"
+   ]
+  },
+  {
+   "id": "D4-19",
+   "domain": 4,
+   "obj": "Defender for Storage and Databases",
+   "type": "single",
+   "stem": "Customers upload documents to a Blob container that the back office opens. You must detect malware on upload in near real time and prioritize alerts on containers with sensitive data. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Defender for Storage with malware scanning and sensitive data threat detection",
+     "why": "Correct. Both are features of the Defender for Storage plan."
+    },
+    {
+     "id": "B",
+     "t": "Defender for Endpoint on the back-office PCs only",
+     "why": "Detects late — after files reach users."
+    },
+    {
+     "id": "C",
+     "t": "Azure Policy to require HTTPS on storage",
+     "why": "Transport security, not malware."
+    },
+    {
+     "id": "D",
+     "t": "Purview Data Map scanning",
+     "why": "Classification, not malware detection."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Malware scanning on upload is the key control for untrusted file ingestion.",
+   "ref": [
+    "Defender for Storage overview",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction"
+   ]
+  },
+  {
+   "id": "D4-20",
+   "domain": 4,
+   "obj": "Security for data in Azure Cosmos DB",
+   "type": "single",
+   "stem": "An app accesses Azure Cosmos DB with the primary key in its configuration. You must remove keys and grant least-privilege data access per application. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Disable local (key-based) authentication and assign Cosmos DB data-plane RBAC roles to the app's managed identity",
+     "why": "Correct. Entra-based data-plane RBAC with keys disabled."
+    },
+    {
+     "id": "B",
+     "t": "Use read-only keys",
+     "why": "Still keys, and too broad."
+    },
+    {
+     "id": "C",
+     "t": "Assign Azure Contributor on the account",
+     "why": "Control-plane role — overprivileged, and doesn't grant data access by itself in the intended way."
+    },
+    {
+     "id": "D",
+     "t": "Resource tokens for the whole account",
+     "why": "Token-based, still credential management."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Separate control plane (ARM RBAC) and data plane (service RBAC) permissions in every design.",
+   "ref": [
+    "Use data plane RBAC with Azure Cosmos DB",
+    "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-setup-rbac"
+   ]
+  },
+  {
+   "id": "D4-21",
+   "domain": 4,
+   "obj": "Security for data used in AI workloads",
+   "type": "single",
+   "stem": "A RAG assistant uses Azure AI Search over HR and finance documents with different permissions. Users must only receive answers grounded in documents they're allowed to read. What should you design?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Index document permissions (users and groups) and filter search results by the caller's identity (security trimming)",
+     "why": "Correct. Retrieval is trimmed to authorized documents before grounding the model."
+    },
+    {
+     "id": "B",
+     "t": "Instruct the model in the system prompt not to reveal restricted information",
+     "why": "Prompts aren't an access control and can be bypassed."
+    },
+    {
+     "id": "C",
+     "t": "Use content filters on the model",
+     "why": "Filters harmful content, not authorization."
+    },
+    {
+     "id": "D",
+     "t": "Separate Azure OpenAI deployments per department",
+     "why": "Doesn't trim retrieved documents."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Authorization must happen at retrieval time; the LLM should never see data the user can't access.",
+   "ref": [
+    "Security filters for trimming results in Azure AI Search",
+    "https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search"
+   ]
+  },
+  {
+   "id": "D4-22",
+   "domain": 4,
+   "obj": "Defender for Databases",
+   "type": "single",
+   "stem": "You must detect SQL injection and anomalous access on SQL Server instances running on-premises and in AWS EC2, managed centrally with Azure SQL. What should you recommend?",
+   "options": [
+    {
+     "id": "A",
+     "t": "Defender for SQL servers on machines, with the hosts onboarded through Azure Arc",
+     "why": "Correct. Covers SQL Server on Azure VMs and Arc-enabled machines."
+    },
+    {
+     "id": "B",
+     "t": "Defender for Azure SQL Database only",
+     "why": "PaaS only."
+    },
+    {
+     "id": "C",
+     "t": "SQL Server Audit to local files",
+     "why": "Logging, not threat detection."
+    },
+    {
+     "id": "D",
+     "t": "Defender for Endpoint on the hosts",
+     "why": "OS-level EDR, not SQL-aware threat detection."
+    }
+   ],
+   "answer": [
+    "A"
+   ],
+   "exp": "Defender for Databases bundles plans for Azure SQL, SQL on machines, open-source databases and Cosmos DB.",
+   "ref": [
+    "Defender for SQL servers on machines",
+    "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-sql-usage"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "CS1",
+   "title": "Danubia Bank",
+   "subtitle": "Regulated EU bank · hybrid identity · Azure + GCP · DORA",
+   "tabs": [
+    {
+     "name": "Overview",
+     "items": [
+      "Danubia Bank is a retail and corporate bank with 6,200 employees. Headquarters are in Bratislava, with branches in Vienna and Prague.",
+      "The bank is supervised under the ECB SSM and is in scope of DORA. A recent supervisory review found weaknesses in privileged access and log retention.",
+      "Last year Danubia acquired RetailOne, a consumer lender with 900 employees."
+     ]
+    },
+    {
+     "name": "Current environment",
+     "items": [
+      "Identity: the corp.danubia.local AD DS forest synchronizes to Microsoft Entra ID with Entra Connect Sync. The RetailOne forest (retailone.local) has no trust and no network connectivity to the corporate forest.",
+      "Licensing: Microsoft 365 E5 for all employees. Defender for Cloud Foundational CSPM is enabled on Azure.",
+      "Cloud: digital banking workloads run in Azure (landing zone, hub-and-spoke). The data analytics team runs BigQuery and Compute Engine in Google Cloud.",
+      "Security operations: on-premises SIEM being replaced by Microsoft Sentinel. Perimeter firewalls generate about 2 TB of logs per day.",
+      "Privileged access: 46 permanent Global Administrators. Azure Owners are assigned directly to user accounts.",
+      "Core banking VMs are backed up to a Recovery Services vault in the same subscription as the VMs."
+     ]
+    },
+    {
+     "name": "Requirements",
+     "items": [
+      "R1: RetailOne users must sign in with Entra ID accounts in the Danubia tenant within 3 months.",
+      "R2: Firewall logs must be retained for 5 years for forensic investigations at the lowest cost.",
+      "R3: Identify excessive permissions for identities in Google Cloud and Azure.",
+      "R4: Developers from FinPartner (an external fintech with its own Entra tenant) need time-bound access to a sandbox subscription and a SharePoint site, approved by a Danubia sponsor. They also join Teams shared channels.",
+      "R5: All privileged roles in Entra ID and Azure must be just in time, with approval from the security team.",
+      "R6: Compliance must track DORA readiness with assigned owners and evidence.",
+      "R7: A compromised Azure administrator must not be able to destroy backups of core banking VMs."
+     ]
+    },
+    {
+     "name": "Constraints",
+     "items": [
+      "C1: Minimize new on-premises infrastructure.",
+      "C2: Prefer capabilities already included in existing licences.",
+      "C3: Guest accounts are acceptable for FinPartner only where Teams shared channels don't apply."
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "id": "CS1-1",
+     "domain": 2,
+     "obj": "Entra ID in hybrid environments",
+     "type": "single",
+     "stem": "Which solution should you recommend to meet R1?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Add retailone.local to the existing Entra Connect Sync server",
+       "why": "No connectivity to the RetailOne forest."
+      },
+      {
+       "id": "B",
+       "t": "Deploy Entra Cloud Sync agents in the RetailOne forest",
+       "why": "Correct. Supports disconnected forests with a light footprint (C1) and coexists with Connect Sync."
+      },
+      {
+       "id": "C",
+       "t": "Create a forest trust and migrate users with ADMT first",
+       "why": "Heavy project and infrastructure; misses the 3-month goal."
+      },
+      {
+       "id": "D",
+       "t": "Invite RetailOne users as B2B guests",
+       "why": "They must be member accounts in the Danubia tenant."
+      }
+     ],
+     "answer": [
+      "B"
+     ],
+     "exp": "Cloud Sync is the standard answer for disconnected forests after M&A.",
+     "ref": [
+      "What is Microsoft Entra Cloud Sync?",
+      "https://learn.microsoft.com/en-us/entra/identity/hybrid/cloud-sync/what-is-cloud-sync"
+     ]
+    },
+    {
+     "id": "CS1-2",
+     "domain": 2,
+     "obj": "Centralized logging",
+     "type": "single",
+     "stem": "How should you configure firewall log ingestion to meet R2?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Analytics tier with 2-year retention, then export to storage",
+       "why": "Costly and splits the toolset."
+      },
+      {
+       "id": "B",
+       "t": "Data lake tier only, with 5-year total retention",
+       "why": "Correct. Lowest cost for high-volume forensic data."
+      },
+      {
+       "id": "C",
+       "t": "Analytics tier with 5-year interactive retention",
+       "why": "Interactive retention doesn't reach 5 years, and it's the costliest option."
+      },
+      {
+       "id": "D",
+       "t": "Keep the on-premises SIEM for firewall logs",
+       "why": "Contradicts the SIEM replacement."
+      }
+     ],
+     "answer": [
+      "B"
+     ],
+     "exp": "High-volume, low-detection-value, long-retention data → Sentinel data lake tier.",
+     "ref": [
+      "Manage data tiers and retention",
+      "https://learn.microsoft.com/en-us/azure/sentinel/manage-data-overview"
+     ]
+    },
+    {
+     "id": "CS1-3",
+     "domain": 2,
+     "obj": "Cloud infrastructure entitlement management",
+     "type": "single",
+     "stem": "What should you recommend to meet R3?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Connect GCP to Defender for Cloud and enable Defender CSPM with Permissions Management (CIEM), including Cloud Logging ingestion for GCP",
+       "why": "Correct. CIEM in Defender CSPM covers Azure and GCP; GCP CIEM evaluations require Cloud Logging ingestion."
+      },
+      {
+       "id": "B",
+       "t": "Purchase Microsoft Entra Permissions Management",
+       "why": "Retired."
+      },
+      {
+       "id": "C",
+       "t": "Use Foundational CSPM, which already includes CIEM",
+       "why": "CIEM requires Defender CSPM."
+      },
+      {
+       "id": "D",
+       "t": "Quarterly Entra access reviews of GCP groups",
+       "why": "Doesn't analyse actual permission usage in GCP."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Constraint C2 pushes you to Defender for Cloud rather than a third-party CIEM.",
+     "ref": [
+      "Permissions Management (CIEM) in Defender for Cloud",
+      "https://learn.microsoft.com/en-us/azure/defender-for-cloud/permissions-management"
+     ]
+    },
+    {
+     "id": "CS1-4",
+     "domain": 2,
+     "obj": "External identities",
+     "type": "multi",
+     "pick": 2,
+     "stem": "Which TWO components should you recommend to meet R4 while respecting C3?",
+     "options": [
+      {
+       "id": "A",
+       "t": "An entitlement management access package for FinPartner as a connected organization, with sponsor approval and expiration, covering the sandbox subscription group and the SharePoint site",
+       "why": "Correct. Self-service request, approval, expiry and guest lifecycle."
+      },
+      {
+       "id": "B",
+       "t": "B2B direct connect with FinPartner in cross-tenant access settings for Teams shared channels",
+       "why": "Correct. Shared channels use direct connect, with no guest accounts."
+      },
+      {
+       "id": "C",
+       "t": "Cross-tenant synchronization from FinPartner",
+       "why": "Creates permanent B2B users without approval or expiry."
+      },
+      {
+       "id": "D",
+       "t": "Permanent Contributor assignments to FinPartner guests",
+       "why": "Not time-bound."
+      }
+     ],
+     "answer": [
+      "A",
+      "B"
+     ],
+     "exp": "Use the right external collaboration model per workload: guests for resources, direct connect for shared channels.",
+     "ref": [
+      "Entitlement management overview",
+      "https://learn.microsoft.com/en-us/entra/id-governance/entitlement-management-overview"
+     ]
+    },
+    {
+     "id": "CS1-5",
+     "domain": 2,
+     "obj": "Securing privileged access",
+     "type": "single",
+     "stem": "What should you recommend to meet R5 and address the supervisory finding?",
+     "options": [
+      {
+       "id": "A",
+       "t": "PIM eligible assignments for Entra roles and Azure resource roles, with approval by the security team, MFA on activation and reduced permanent Global Administrators to emergency accounts",
+       "why": "Correct. PIM provides JIT with approval for both Entra and Azure roles."
+      },
+      {
+       "id": "B",
+       "t": "Monthly access reviews of permanent assignments",
+       "why": "Reviews standing access but doesn't make it just in time."
+      },
+      {
+       "id": "C",
+       "t": "Conditional Access requiring MFA for admins",
+       "why": "Necessary, but not just in time."
+      },
+      {
+       "id": "D",
+       "t": "Custom RBAC roles with fewer permissions",
+       "why": "Least privilege, but still standing access."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Keep only two cloud-only emergency accounts as permanent Global Administrators.",
+     "ref": [
+      "What is PIM?",
+      "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"
+     ]
+    },
+    {
+     "id": "CS1-6",
+     "domain": 2,
+     "obj": "Regulatory compliance",
+     "type": "single",
+     "stem": "What should you recommend to meet R6?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Microsoft Purview Compliance Manager with a DORA assessment",
+       "why": "Correct. Improvement actions, owners, evidence and score, included in E5 (C2)."
+      },
+      {
+       "id": "B",
+       "t": "Defender for Cloud regulatory compliance dashboard with MCSB",
+       "why": "Technical cloud controls only; MCSB isn't DORA."
+      },
+      {
+       "id": "C",
+       "t": "A SharePoint list maintained by Compliance",
+       "why": "Manual, with no mapping to Microsoft controls."
+      },
+      {
+       "id": "D",
+       "t": "Microsoft Secure Score",
+       "why": "Posture, not regulation tracking."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Use Defender for Cloud standards for technical evidence and Compliance Manager for the regulatory programme.",
+     "ref": [
+      "Microsoft Purview Compliance Manager",
+      "https://learn.microsoft.com/en-us/purview/compliance-manager"
+     ]
+    },
+    {
+     "id": "CS1-7",
+     "domain": 1,
+     "obj": "Ransomware resiliency – BCDR",
+     "type": "single",
+     "stem": "What should you recommend to meet R7?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Enable multi-user authorization with a Resource Guard in a separate subscription owned by the security team, plus enhanced soft delete",
+       "why": "Correct. Critical vault operations need Resource Guard access, which the compromised admin lacks."
+      },
+      {
+       "id": "B",
+       "t": "Move the vault into the same resource group as the VMs",
+       "why": "Doesn't change who can act on it."
+      },
+      {
+       "id": "C",
+       "t": "Assign Backup Reader to administrators",
+       "why": "Others with Owner can still act."
+      },
+      {
+       "id": "D",
+       "t": "Rely on Azure Site Recovery replication",
+       "why": "Replication isn't a protected backup."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "The vault sits in the same subscription as the VMs — a compromised subscription Owner is the threat, so the approval must live elsewhere.",
+     "ref": [
+      "Multi-user authorization",
+      "https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization-concept"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CS2",
+   "title": "Nordhaven Components",
+   "subtitle": "Manufacturer · OT plants · AI chatbot · Copilot rollout",
+   "tabs": [
+    {
+     "name": "Overview",
+     "items": [
+      "Nordhaven Components manufactures industrial gearboxes. It has 4,100 employees and three plants: Győr, Brno and Žilina.",
+      "The company is rolling out Microsoft 365 Copilot to all office staff and building a customer support assistant on Azure OpenAI.",
+      "A ransomware incident at a competitor has made OT security a board priority."
+     ]
+    },
+    {
+     "name": "Current environment",
+     "items": [
+      "OT: each plant runs PLCs, HMIs and SCADA servers. Győr and Brno have outbound connectivity to Azure via the plant DMZ. Žilina is fully air-gapped.",
+      "Engineers access plant historian servers remotely through a legacy VPN that grants full network access.",
+      "Microsoft 365 E5. Global Secure Access isn't deployed yet.",
+      "SharePoint: HR and M&A sites are shared with 'Everyone except external users' from a migration years ago.",
+      "Support assistant: AKS-hosted backend calls Azure OpenAI with an API key stored in a Kubernetes secret. Retrieval uses Azure AI Search over product manuals and support tickets that contain customer PII.",
+      "Developers sometimes deploy models from public model hubs for experiments."
+     ]
+    },
+    {
+     "name": "Requirements",
+     "items": [
+      "R1: Asset inventory and threat detection for all three plants without installing agents on OT devices.",
+      "R2: Copilot must not surface HR or M&A content until permissions are fixed; employees who need the sites keep access.",
+      "R3: The SOC must receive alerts when users attempt jailbreaks against the support assistant.",
+      "R4: Only security-approved models may be deployed to production.",
+      "R5: Remove all stored credentials from the support assistant and make Azure OpenAI unreachable from the internet.",
+      "R6: Replace the VPN: engineers get per-application access to historian servers with phishing-resistant MFA and compliant devices.",
+      "R7: Prevent employees from uploading company data to personal or other organizations' Microsoft 365 tenants.",
+      "R8: The support assistant must only answer from tickets the requesting support agent is permitted to see."
+     ]
+    },
+    {
+     "name": "Constraints",
+     "items": [
+      "C1: No changes to PLC firmware or OT device configuration.",
+      "C2: Minimize custom code."
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "id": "CS2-1",
+     "domain": 3,
+     "obj": "Secure OT and ICS",
+     "type": "single",
+     "stem": "Which deployment meets R1 for the Žilina plant?",
+     "options": [
+      {
+       "id": "A",
+       "t": "A cloud-connected Defender for IoT OT sensor",
+       "why": "Žilina has no connectivity."
+      },
+      {
+       "id": "B",
+       "t": "A locally managed Defender for IoT OT sensor on a SPAN port",
+       "why": "Correct. Passive, agentless, works air-gapped."
+      },
+      {
+       "id": "C",
+       "t": "Defender for Endpoint on the HMIs only",
+       "why": "Misses PLCs and network-level OT detection."
+      },
+      {
+       "id": "D",
+       "t": "Azure Arc on the SCADA servers",
+       "why": "Needs connectivity and doesn't inspect OT protocols."
+      }
+     ],
+     "answer": [
+      "B"
+     ],
+     "exp": "Győr and Brno can use cloud-connected sensors; Žilina needs locally managed sensors.",
+     "ref": [
+      "Defender for IoT overview",
+      "https://learn.microsoft.com/en-us/azure/defender-for-iot/organizations/overview"
+     ]
+    },
+    {
+     "id": "CS2-2",
+     "domain": 4,
+     "obj": "Copilot data security",
+     "type": "single",
+     "stem": "What should you implement first to meet R2?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Restricted Content Discovery on the HR and M&A sites",
+       "why": "Correct. Hides content from Copilot and org-wide search without changing access."
+      },
+      {
+       "id": "B",
+       "t": "Restricted Access Control on the HR and M&A sites",
+       "why": "Changes who can access the site."
+      },
+      {
+       "id": "C",
+       "t": "Delay Copilot until all permissions are fixed",
+       "why": "Unnecessary — RCD addresses the interim risk."
+      },
+      {
+       "id": "D",
+       "t": "Sensitivity labels without encryption",
+       "why": "Without encryption, labels don't stop Copilot from using content the user can access."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Then run data access governance reports and site access reviews to fix permissions.",
+     "ref": [
+      "Restricted Content Discovery",
+      "https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery"
+     ]
+    },
+    {
+     "id": "CS2-3",
+     "domain": 1,
+     "obj": "Secure AI adoption",
+     "type": "single",
+     "stem": "What should you recommend to meet R3?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Enable threat protection for AI services in Defender for Cloud",
+       "why": "Correct. Jailbreak alerts flow into Defender XDR."
+      },
+      {
+       "id": "B",
+       "t": "Increase content filter severity",
+       "why": "Blocks more, but doesn't alert the SOC."
+      },
+      {
+       "id": "C",
+       "t": "Enable Defender CSPM",
+       "why": "Posture, not runtime alerts."
+      },
+      {
+       "id": "D",
+       "t": "Log prompts to a storage account",
+       "why": "Custom analysis needed (conflicts with C2), and no detections."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Detection belongs to Defender for AI services; prevention belongs to content filters and Prompt Shields.",
+     "ref": [
+      "AI threat protection",
+      "https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection"
+     ]
+    },
+    {
+     "id": "CS2-4",
+     "domain": 1,
+     "obj": "AI aligned to MCSB",
+     "type": "single",
+     "stem": "Which approach meets R4?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Implement MCSB v2 AI-1 'Ensure use of approved models' using Azure Policy and an approved model registry",
+       "why": "Correct. Enforces provenance with an audit trail."
+      },
+      {
+       "id": "B",
+       "t": "Run AI red-teaming before every deployment",
+       "why": "Tests behaviour; doesn't restrict sources."
+      },
+      {
+       "id": "C",
+       "t": "Block internet access from AKS",
+       "why": "Doesn't stop deployment of unapproved models through Azure."
+      },
+      {
+       "id": "D",
+       "t": "Require code reviews for prompt changes",
+       "why": "Unrelated to model provenance."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Model supply chain = approved sources, verification, registry, and policy enforcement.",
+     "ref": [
+      "MCSB v2 – AI Security",
+      "https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-artificial-intelligence-security"
+     ]
+    },
+    {
+     "id": "CS2-5",
+     "domain": 3,
+     "obj": "Containers and AI services security",
+     "type": "multi",
+     "pick": 2,
+     "stem": "Which TWO actions meet R5?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Use Microsoft Entra Workload ID for the AKS backend and disable local (key) authentication on Azure OpenAI",
+       "why": "Correct. No stored credential; keys can't be used."
+      },
+      {
+       "id": "B",
+       "t": "Configure a private endpoint for Azure OpenAI and disable public network access",
+       "why": "Correct. Removes internet reachability."
+      },
+      {
+       "id": "C",
+       "t": "Move the API key to Azure Key Vault with the CSI driver",
+       "why": "The key still exists and is usable."
+      },
+      {
+       "id": "D",
+       "t": "Rotate the API key weekly",
+       "why": "Still a stored credential."
+      }
+     ],
+     "answer": [
+      "A",
+      "B"
+     ],
+     "exp": "Identity-based access plus private networking is the baseline for AI services.",
+     "ref": [
+      "Workload ID with AKS",
+      "https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview"
+     ]
+    },
+    {
+     "id": "CS2-6",
+     "domain": 3,
+     "obj": "Entra Private Access",
+     "type": "single",
+     "stem": "What should you recommend to meet R6?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Microsoft Entra Private Access with per-app enterprise applications for the historians and Conditional Access requiring phishing-resistant MFA and compliant devices",
+       "why": "Correct. ZTNA per app, no network-wide access."
+      },
+      {
+       "id": "B",
+       "t": "Upgrade the VPN and add MFA",
+       "why": "Still network-level access."
+      },
+      {
+       "id": "C",
+       "t": "Publish historians to the internet behind Application Gateway",
+       "why": "Exposes OT-adjacent systems."
+      },
+      {
+       "id": "D",
+       "t": "Azure Bastion",
+       "why": "For Azure VMs, not on-premises plant servers."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Private Access connectors sit in the plant DMZ; no inbound firewall ports are needed.",
+     "ref": [
+      "What is Microsoft Entra Private Access?",
+      "https://learn.microsoft.com/en-us/entra/global-secure-access/concept-private-access"
+     ]
+    },
+    {
+     "id": "CS2-7",
+     "domain": 3,
+     "obj": "Entra Internet Access for Microsoft services",
+     "type": "single",
+     "stem": "What should you recommend to meet R7?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Tenant restrictions v2 enforced through Global Secure Access universal tenant restrictions with the Microsoft traffic profile",
+       "why": "Correct. Blocks other tenants at the authentication and data planes from any network."
+      },
+      {
+       "id": "B",
+       "t": "Inbound cross-tenant access settings blocking all organizations",
+       "why": "Inbound controls protect your tenant from external users, not outbound exfiltration."
+      },
+      {
+       "id": "C",
+       "t": "DLP blocking all uploads to SharePoint",
+       "why": "Breaks your own tenant."
+      },
+      {
+       "id": "D",
+       "t": "Block personal Microsoft accounts with CA",
+       "why": "CA in your tenant doesn't see sign-ins to other tenants."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Outbound tenant control = tenant restrictions v2; universal enforcement = Global Secure Access.",
+     "ref": [
+      "Universal tenant restrictions",
+      "https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-universal-tenant-restrictions"
+     ]
+    },
+    {
+     "id": "CS2-8",
+     "domain": 4,
+     "obj": "Security for data used in AI workloads",
+     "type": "single",
+     "stem": "What should you recommend to meet R8?",
+     "options": [
+      {
+       "id": "A",
+       "t": "Store ticket permissions in the AI Search index and apply security trimming filters based on the agent's identity",
+       "why": "Correct. Retrieval returns only authorized tickets."
+      },
+      {
+       "id": "B",
+       "t": "Add a system prompt instruction to respect permissions",
+       "why": "Not an access control."
+      },
+      {
+       "id": "C",
+       "t": "Mask PII in the index",
+       "why": "Reduces sensitivity but doesn't enforce per-agent access."
+      },
+      {
+       "id": "D",
+       "t": "Use a separate index per support team",
+       "why": "Coarse, duplicative, and still not per-agent."
+      }
+     ],
+     "answer": [
+      "A"
+     ],
+     "exp": "Authorize at retrieval; never rely on the model to enforce access.",
+     "ref": [
+      "Security trimming in Azure AI Search",
+      "https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search"
+     ]
+    }
+   ]
+  }
+ ]
+}
