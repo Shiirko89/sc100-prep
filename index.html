@@ -103,7 +103,7 @@ textarea.inp{min-height:90px}
 <nav class="tabbar" id="tabbar"></nav>
 <script>
 {
-const BUILD='2026-11-30 21:00';
+const BUILD='2026-12-01 11:10';
 const KEY='sc100.state',SKEY='sc100.sync',GIST_FILE='sc100-prep.json',GIST_DESC='SC-100 Prep progress sync';
 const TOKEN_URL='https://github.com/settings/tokens/new?scopes=gist&description=SC-100%20Prep%20sync';
 const DN={1:'Best practices & priorities',2:'SecOps, identity & compliance',3:'Infrastructure',4:'Applications & data'};
@@ -135,14 +135,17 @@ const readiness=()=>[1,2,3,4].reduce((a,d)=>a+W[d]*mastery(d).p,0);
 /* ---------- sessions ---------- */
 function mk(q,c){return{q,c,order:q.type==='order'?shuf(q.items.map(i=>i.id)):null,opts:q.options?shuf(q.options):null,resp:null,done:false,ok:null}}
 const its=ids=>ids.map(id=>mk(ALL[id].q,ALL[id].c));
+/* round-robin across domains: keeps each domain's order, takes ~equal counts, alternates domains */
+function mixDomains(ids,n=Infinity){const g={1:[],2:[],3:[],4:[]};ids.forEach(id=>g[ALL[id].q.domain].push(id));
+  const order=shuf([1,2,3,4]),out=[];while(out.length<n&&order.some(d=>g[d].length))for(const d of order){if(out.length>=n)break;if(g[d].length)out.push(g[d].shift())}const r=[];for(let i=0;i<out.length;i+=4)r.push(...shuf(out.slice(i,i+4)));return r}
 function startSession(kind,opt={}){clearInterval(timerId);let items=[],title='',instant=true,end=0;
-  if(kind==='review'){const d=dueIds().slice(0,P.settings.reviewMax);const n=newIds().slice(0,P.settings.newPerDay);items=its([...d,...shuf(n)]);title='Daily review'}
+  if(kind==='review'){const d=mixDomains(dueIds(),P.settings.reviewMax);const n=mixDomains(shuf(newIds()),P.settings.newPerDay);items=its(mixDomains([...d,...n]));title='Daily review'}
   if(kind==='domains'){const pool=Object.keys(ALL).filter(id=>!ALL[id].c&&UI.doms.has(ALL[id].q.domain));
     const rank=id=>!seen(id)?0:P.q[id].lastOk?2+P.q[id].box:1;items=its(shuf(pool).sort((a,b)=>rank(a)-rank(b)).slice(0,opt.n||20));title='Practice'}
   if(kind==='flagged'){items=its(Object.keys(ALL).filter(id=>P.q[id]&&P.q[id].flag));title='Flagged'}
   if(kind==='missed'){items=its(Object.keys(ALL).filter(id=>P.q[id]&&P.q[id].n&&!P.q[id].lastOk));title='Missed last time'}
   if(kind==='case'){const c=BANK.cases[opt.ci];items=c.questions.map(q=>mk(q,c));title=c.title}
-  if(kind==='exam'){let pool=shuf(BANK.questions.filter(q=>UI.doms.has(q.domain))).slice(0,UI.exN).map(q=>mk(q,null));
+  if(kind==='exam'){let pool=its(mixDomains(shuf(BANK.questions.filter(q=>UI.doms.has(q.domain)).map(q=>q.id)),UI.exN));
     if(UI.exC){const c=BANK.cases[Math.floor(Math.random()*BANK.cases.length)];pool=[...c.questions.map(q=>mk(q,c)),...pool]}
     items=pool;title='Exam simulation';instant=false;end=UI.exT?Date.now()+UI.exT*MIN:0}
   if(!items.length){toast(kind==='review'?'Nothing due — great work':'No questions here yet');return}
@@ -326,7 +329,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;chec
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update();setInterval(()=>reg.update(),9e5)}).catch(()=>{})}
-window.__t={get P(){return P},mergeState,record,startSession,get X(){return X}};
+window.__t={mixDomains,get P(){return P},mergeState,record,startSession,get X(){return X}};
 }
 </script>
 </body>
