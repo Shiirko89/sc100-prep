@@ -103,7 +103,7 @@ textarea.inp{min-height:90px}
 <nav class="tabbar" id="tabbar"></nav>
 <script>
 {
-const BUILD='2026-12-01 23:50';
+const BUILD='2026-12-02 21:40';
 const KEY='sc100.state',SKEY='sc100.sync',GIST_FILE='sc100-prep.json',GIST_DESC='SC-100 Prep progress sync';
 const TOKEN_URL='https://github.com/settings/tokens/new?scopes=gist&description=SC-100%20Prep%20sync';
 const DN={1:'Best practices & priorities',2:'SecOps, identity & compliance',3:'Infrastructure',4:'Applications & data'};
@@ -117,8 +117,12 @@ const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let BANK=null,ALL={},UI={tab:'home',doms:new Set([1,2,3,4]),exN:50,exT:100,exC:true},X=null,timerId=0;
-const defaults=()=>({v:1,q:{},exams:[],settings:{newPerDay:10,reviewMax:30},settingsAt:0});
+const defaults=()=>({v:1,q:{},exams:[],settings:{dailySize:15},settingsAt:0,daily:{date:'',done:0}});
 let P=Object.assign(defaults(),ls.get(KEY)||{});
+P.settings=Object.assign(defaults().settings,P.settings);if(!P.daily)P.daily={date:'',done:0};
+const today=()=>new Date().toLocaleDateString('sv');
+const doneToday=()=>P.daily.date===today()?P.daily.done:0;
+const leftToday=()=>Math.max(0,P.settings.dailySize-doneToday());
 function save(skipSync){ls.set(KEY,P);if(!skipSync)syncSoon()}
 
 /* ---------- spaced repetition ---------- */
@@ -139,7 +143,7 @@ const its=ids=>ids.map(id=>mk(ALL[id].q,ALL[id].c));
 function mixDomains(ids,n=Infinity){const g={1:[],2:[],3:[],4:[]};ids.forEach(id=>g[ALL[id].q.domain].push(id));
   const order=shuf([1,2,3,4]),out=[];while(out.length<n&&order.some(d=>g[d].length))for(const d of order){if(out.length>=n)break;if(g[d].length)out.push(g[d].shift())}const r=[];for(let i=0;i<out.length;i+=4)r.push(...shuf(out.slice(i,i+4)));return r}
 function startSession(kind,opt={}){clearInterval(timerId);let items=[],title='',instant=true,end=0;
-  if(kind==='review'){const d=mixDomains(dueIds(),P.settings.reviewMax);const n=mixDomains(shuf(newIds()),P.settings.newPerDay);items=its(mixDomains([...d,...n]));title='Daily review'}
+  if(kind==='review'){const left=leftToday();if(!left){toast('Done for today — see you tomorrow');return}const d=mixDomains(dueIds(),left);const n=mixDomains(shuf(newIds()),left-d.length);items=its(mixDomains([...d,...n]));title='Daily review'}
   if(kind==='domains'){const pool=Object.keys(ALL).filter(id=>!ALL[id].c&&UI.doms.has(ALL[id].q.domain));
     const rank=id=>!seen(id)?0:P.q[id].lastOk?2+P.q[id].box:1;items=its(shuf(pool).sort((a,b)=>rank(a)-rank(b)).slice(0,opt.n||20));title='Practice'}
   if(kind==='flagged'){items=its(Object.keys(ALL).filter(id=>P.q[id]&&P.q[id].flag));title='Flagged'}
@@ -207,8 +211,8 @@ function tabbar(){$('#tabbar').innerHTML=[['home','Home'],['study','Study'],['ex
 function bars(){return [1,2,3,4].map(d=>{const m=mastery(d);return `<div class="m"><div class="t"><span>D${d} ${esc(DN[d])}</span><b>${Math.round(m.p*100)}%</b></div><div class="track"><div class="fill" style="width:${m.p*100}%"></div></div><span class="small muted">${m.m} mastered · ${m.s}/${m.t} seen</span></div>`}).join('')}
 function home(){const due=dueIds().length,nw=newIds().length,r=Math.round(readiness()*100),last=P.exams.slice(-1)[0];
   return `<div class="card"><h2>Readiness</h2><div class="big">${r}%</div><p class="small muted">Share of questions you answered correctly at least twice in a row, weighted by exam domain.</p>${bars()}</div>
-  <div class="card"><h2>Today</h2><div class="stat"><div><b>${due}</b><span>due reviews</span></div><div><b>${Math.min(nw,P.settings.newPerDay)}</b><span>new today</span></div><div><b>${last?Math.round(last.correct/last.n*100)+'%':'–'}</b><span>last exam</span></div></div>
-  <button class="btn pri wide" data-a="review">${due||nw?'Start daily review':'All caught up'}</button></div>`}
+  <div class="card"><h2>Today</h2><div class="stat"><div><b>${due}</b><span>due reviews</span></div><div><b>${doneToday()}/${P.settings.dailySize}</b><span>done today</span></div><div><b>${last?Math.round(last.correct/last.n*100)+'%':'–'}</b><span>last exam</span></div></div>
+  ${(()=>{const left=leftToday(),n=Math.min(left,due+nw);return left&&n?`<button class="btn pri wide" data-a="review">${doneToday()?'Continue':'Start'} daily review · ${n} question${n===1?'':'s'}</button>`:`<button class="btn wide" disabled>${left?'All caught up':'Done for today ✓'}</button><p class="small muted">Want more? Use Study or Exam.</p>`})()}</div>`}
 function study(){const fl=Object.values(P.q).filter(s=>s.flag).length,ms=Object.values(P.q).filter(s=>s.n&&!s.lastOk).length;
   return `<div class="card"><h2>Practice by domain</h2><div class="row">${[1,2,3,4].map(d=>`<button class="chip" data-d="${d}" aria-pressed="${UI.doms.has(d)}">D${d} · ${esc(DN[d])}</button>`).join('')}</div>
   <p class="small muted">Unseen questions first, then the ones you got wrong, then the weakest.</p><button class="btn pri wide" data-a="domains">Practice 20 questions</button></div>
@@ -223,8 +227,7 @@ function exam(){const h=P.exams.slice().reverse().slice(0,12);
   <button class="btn pri wide" data-a="exam">Start exam</button></div>
   <div class="card"><h2>History</h2>${h.length?`<table><tr><th>Date</th><th class="n">Q</th><th class="n">Score</th><th class="n">D1</th><th class="n">D2</th><th class="n">D3</th><th class="n">D4</th></tr>${h.map(e=>`<tr><td>${new Date(e.at).toLocaleDateString()}</td><td class="n">${e.n}</td><td class="n"><b>${Math.round(e.correct/e.n*100)}%</b></td>${[1,2,3,4].map(d=>{const v=e.dom&&e.dom[d];return `<td class="n">${v&&v[1]?Math.round(v[0]/v[1]*100):'–'}</td>`}).join('')}</tr>`).join('')}</table>`:'<p class="muted small">No exams yet.</p>'}</div>`}
 function more(){const lexi=ls.get('lexi.sync');return `<h2 style="margin:6px 4px 10px">Sync across devices</h2>${syncCard(lexi&&lexi.token)}
-  <div class="card"><h2>Study settings</h2><label class="lbl">New questions per day</label><select class="inp" id="npd">${[5,10,15,20,30].map(v=>`<option ${v===P.settings.newPerDay?'selected':''}>${v}</option>`).join('')}</select>
-  <label class="lbl">Max reviews per session</label><select class="inp" id="rmx">${[20,30,50,100].map(v=>`<option ${v===P.settings.reviewMax?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="card"><h2>Study settings</h2><label class="lbl">Daily review — questions per day</label><select class="inp" id="dsz">${[10,15,20,25,30].map(v=>`<option ${v===P.settings.dailySize?'selected':''}>${v}</option>`).join('')}</select><p class="small muted">Due reviews come first, then new questions fill the rest. Mixed evenly across domains.</p></div>
   <div class="card"><h2>Backup</h2><p class="small muted">A copy of your progress you keep yourself.</p><div class="row"><button class="btn" data-a="copy">Copy backup</button><label class="btn" style="display:inline-flex;align-items:center">Import file<input type="file" id="imf" accept=".json,application/json" hidden></label></div>
   <label class="lbl">Or paste a backup</label><textarea class="inp" id="imt"></textarea><button class="btn" data-a="imptxt" style="margin-top:8px">Import from text</button></div>
   <div class="card"><h2>About</h2><p class="small">${BANK.questions.length} questions and ${BANK.cases.length} case studies mapped to the ${esc(BANK.blueprint)}. Original questions written from Microsoft Learn documentation — not exam content. Question bank ${esc(BANK.version)}.</p>
@@ -258,7 +261,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(a==='lexi')return connectSync((ls.get('lexi.sync')||{}).token);
 });
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='npd'||t.id==='rmx'){P.settings[t.id==='npd'?'newPerDay':'reviewMax']=+t.value;P.settingsAt=Date.now();save()}
+  if(t.id==='dsz'){P.settings.dailySize=+t.value;P.settingsAt=Date.now();save();render()}
   if(t.id==='imf'&&t.files[0])t.files[0].text().then(importData)});
 async function sessClick(t){const it=X.its[X.i],a=t.dataset.a;
   if(a==='close'){if(!X.finished&&!X.instant&&!(await confirmBox('Leave the exam? Your answers will be lost.','Leave')))return;return closeSess()}
@@ -269,7 +272,7 @@ async function sessClick(t){const it=X.its[X.i],a=t.dataset.a;
   if(t.dataset.o&&!(X.instant&&it.done)){const id=t.dataset.o;let r=it.resp||[];r=it.q.type==='single'?[id]:r.includes(id)?r.filter(x=>x!==id):r.length<it.q.pick?[...r,id]:r;it.resp=r;return sess()}
   if(t.dataset.s!=null){it.resp=it.resp||[];it.resp[+t.dataset.s]=t.dataset.v==='true';return sess()}
   if(t.dataset.up!=null||t.dataset.dn!=null){const k=+(t.dataset.up??t.dataset.dn),j=t.dataset.up!=null?k-1:k+1;[it.order[k],it.order[j]]=[it.order[j],it.order[k]];it.resp=it.order;return sess()}
-  if(a==='check'){it.done=true;it.ok=grade(it);record(it.q.id,it.ok);save();return sess()}
+  if(a==='check'){it.done=true;it.ok=grade(it);record(it.q.id,it.ok);if(X.kind==='review'){const t=today();P.daily=P.daily.date===t?{date:t,done:P.daily.done+1}:{date:t,done:1}}save();return sess()}
   if(a==='prev'){X.i--;return sess()}
   if(t.dataset.j!=null){X.i=+t.dataset.j;return sess()}
   if(a==='finish'){const left=X.its.filter(x=>!(answered(x)&&x.resp)&&x.q.type!=='order').length;if(left&&!(await confirmBox(left+' question(s) unanswered. Finish anyway?','Finish')))return;return finishExam()}
@@ -288,7 +291,8 @@ function mergeState(local,remote){const q={};
   [remote.q||{},local.q||{}].forEach(src=>Object.keys(src).forEach(id=>{const v=src[id];if(!v)return;if(!q[id]||(v.updated||0)>=(q[id].updated||0))q[id]=v}));
   const ex=new Map();[...(remote.exams||[]),...(local.exams||[])].forEach(e=>e&&e.at&&ex.set(e.at,e));
   const newer=(local.settingsAt||0)>=(remote.settingsAt||0)?local:remote;
-  return{v:1,q,exams:[...ex.values()].sort((a,b)=>a.at-b.at),settings:Object.assign(defaults().settings,newer.settings||{}),settingsAt:Math.max(local.settingsAt||0,remote.settingsAt||0)}}
+  return{v:1,q,exams:[...ex.values()].sort((a,b)=>a.at-b.at),settings:Object.assign(defaults().settings,newer.settings||{}),settingsAt:Math.max(local.settingsAt||0,remote.settingsAt||0),daily:mergeDaily(local.daily,remote.daily)}}
+function mergeDaily(a,b){a=a||{date:'',done:0};b=b||{date:'',done:0};if(a.date===b.date)return{date:a.date,done:Math.max(a.done,b.done)};return a.date>b.date?a:b}
 async function findGist(){const l=await gh('/gists?per_page=100');const h=(l||[]).find(g=>g.files&&g.files[GIST_FILE]);return h?h.id:''}
 async function readGist(id){const g=await gh('/gists/'+id);const f=g.files&&g.files[GIST_FILE];if(!f)return null;const txt=f.truncated?await (await fetch(f.raw_url)).text():f.content;try{return JSON.parse(txt)}catch(e){return null}}
 async function writeGist(id,state){const files={[GIST_FILE]:{content:JSON.stringify(state)}};
@@ -329,7 +333,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;chec
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update();setInterval(()=>reg.update(),9e5)}).catch(()=>{})}
-window.__t={mixDomains,get P(){return P},mergeState,record,startSession,get X(){return X}};
+window.__t={leftToday,doneToday,mixDomains,get P(){return P},mergeState,record,startSession,get X(){return X}};
 }
 </script>
 </body>
